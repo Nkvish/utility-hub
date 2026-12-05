@@ -1,0 +1,27 @@
+import type { MetadataRoute } from "next";
+import { TOOLS_REGISTRY } from "@/config/toolsRegistry";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const baseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
+    "https://utilityhub.vercel.app";
+
+  const now = new Date();
+
+  const toolEntries: MetadataRoute.Sitemap = TOOLS_REGISTRY.map((tool) => ({
+    url: `${baseUrl}${tool.route}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  return [
+    {
+      url: baseUrl,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 1.0,
+    },
+    ...toolEntries,
+  ];
+}

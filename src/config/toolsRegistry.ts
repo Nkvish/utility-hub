@@ -1,0 +1,663 @@
+import type { ComponentType } from "react";
+import dynamic from "next/dynamic";
+import type { LucideIcon } from "lucide-react";
+import {
+  FileStack,
+  Scissors,
+  Minimize2,
+  Images,
+  FileImage,
+  ScanText,
+  UserSquare2,
+  Scaling,
+  RefreshCw,
+  QrCode,
+  NotebookPen,
+  Film,
+  Mic,
+  DownloadCloud,
+  BookOpen,
+  Tag,
+  Ruler,
+  Globe2,
+  CalendarClock,
+  Fuel,
+  Percent,
+  Scale,
+  Landmark,
+  TrendingUp,
+  Coins,
+  HeartPulse,
+  PaintRoller,
+  Zap,
+  KeyRound,
+  MonitorCheck,
+  Keyboard,
+  Webcam,
+  FileText,
+  MailCheck,
+  Disc3,
+  Dices,
+  Gauge,
+} from "lucide-react";
+
+export type ToolCategoryId =
+  | "pdf"
+  | "image"
+  | "stationery"
+  | "media"
+  | "school"
+  | "units"
+  | "time"
+  | "finance"
+  | "health-home"
+  | "tech"
+  | "text"
+  | "fun";
+
+export interface ToolCategoryMeta {
+  id: ToolCategoryId;
+  label: string;
+  shortLabel: string;
+  description: string;
+  accentColor: string;
+}
+
+export interface ToolDefinition {
+  id: string;
+  name: string;
+  category: ToolCategoryId;
+  description: string;
+  icon: LucideIcon;
+  route: string;
+  keywords: string[];
+  component: ComponentType;
+}
+
+export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
+  {
+    id: "pdf",
+    label: "Document & PDF Utilities",
+    shortLabel: "PDF & Docs",
+    description: "Merge, split, compress, convert, and extract text via OCR.",
+    accentColor: "bg-rose-500",
+  },
+  {
+    id: "image",
+    label: "Image & Quick-Design",
+    shortLabel: "Images & QR",
+    description: "Passport photos, exact KB resizer, converter, and QR codes.",
+    accentColor: "bg-violet-500",
+  },
+  {
+    id: "stationery",
+    label: "Printable A4 Stationery",
+    shortLabel: "A4 Printables",
+    description: "Ruled, dot-grid, handwriting, graph & music staff PDFs.",
+    accentColor: "bg-amber-500",
+  },
+  {
+    id: "media",
+    label: "Media & Audio Utilities",
+    shortLabel: "Media & Audio",
+    description: "Browser trimmer/compressor, speech studio & downloader.",
+    accentColor: "bg-sky-500",
+  },
+  {
+    id: "school",
+    label: "School, Kids & Stage",
+    shortLabel: "School & Stage",
+    description: "Poems, speeches, stories, fancy dress & printable labels.",
+    accentColor: "bg-emerald-500",
+  },
+  {
+    id: "units",
+    label: "Measurement & Converters",
+    shortLabel: "Unit Converters",
+    description: "Length, kitchen weights, land area, speed, volume & data.",
+    accentColor: "bg-cyan-500",
+  },
+  {
+    id: "time",
+    label: "Time, Date & Travel",
+    shortLabel: "Time & Travel",
+    description: "World clock meeting planner, exact age, workdays & fuel cost.",
+    accentColor: "bg-blue-500",
+  },
+  {
+    id: "finance",
+    label: "Financial, Shopping & Tax",
+    shortLabel: "Finance & Tax",
+    description: "Discounts + GST, unit price compare, EMI, SIP & gold rate.",
+    accentColor: "bg-green-600",
+  },
+  {
+    id: "health-home",
+    label: "Health, Fitness & Home",
+    shortLabel: "Health & Home",
+    description: "BMI/BMR/water, paint & tiles, AC tonnage & electricity bill.",
+    accentColor: "bg-teal-500",
+  },
+  {
+    id: "tech",
+    label: "Tech, Security & Device",
+    shortLabel: "Tech & Device",
+    description: "Password entropy, dead-pixel check, keyboard & webcam test.",
+    accentColor: "bg-indigo-500",
+  },
+  {
+    id: "text",
+    label: "Text & Writing Helpers",
+    shortLabel: "Text & Letters",
+    description: "Word counter, case converter & formal letter generator.",
+    accentColor: "bg-fuchsia-500",
+  },
+  {
+    id: "fun",
+    label: "Fun & Decision Makers",
+    shortLabel: "Fun & Games",
+    description: "Spin-the-wheel, dice/coin/teams & WPM typing speed test.",
+    accentColor: "bg-orange-500",
+  },
+];
+
+export const CATEGORY_MAP: Record<ToolCategoryId, ToolCategoryMeta> =
+  TOOL_CATEGORIES.reduce(
+    (acc, cat) => {
+      acc[cat.id] = cat;
+      return acc;
+    },
+    {} as Record<ToolCategoryId, ToolCategoryMeta>
+  );
+
+export const TOOLS_REGISTRY: ToolDefinition[] = [
+  // 1. Document & PDF Utilities
+  {
+    id: "pdf-merge",
+    name: "Merge PDFs",
+    category: "pdf",
+    description:
+      "Combine multiple PDF files in any order completely in your browser.",
+    icon: FileStack,
+    route: "/tools/pdf-merge",
+    keywords: ["pdf", "merge", "combine", "join", "document"],
+    component: dynamic(() => import("@/components/tools/pdf/PdfMergeTool")),
+  },
+  {
+    id: "pdf-split",
+    name: "Split & Extract PDF",
+    category: "pdf",
+    description:
+      "Extract custom page ranges or split every PDF page into a ZIP archive.",
+    icon: Scissors,
+    route: "/tools/pdf-split",
+    keywords: ["pdf", "split", "extract", "pages", "cut"],
+    component: dynamic(() => import("@/components/tools/pdf/PdfSplitTool")),
+  },
+  {
+    id: "pdf-compress",
+    name: "Compress PDF",
+    category: "pdf",
+    description:
+      "Reduce PDF file size locally using stream optimization or DPI downsampling.",
+    icon: Minimize2,
+    route: "/tools/pdf-compress",
+    keywords: ["pdf", "compress", "shrink", "optimize", "size"],
+    component: dynamic(() => import("@/components/tools/pdf/PdfCompressTool")),
+  },
+  {
+    id: "images-to-pdf",
+    name: "Images to PDF",
+    category: "pdf",
+    description:
+      "Convert JPG, PNG, or WebP photos into a clean A4 or Letter PDF.",
+    icon: Images,
+    route: "/tools/images-to-pdf",
+    keywords: ["images", "jpg", "png", "pdf", "convert"],
+    component: dynamic(() => import("@/components/tools/pdf/ImagesToPdfTool")),
+  },
+  {
+    id: "pdf-to-images",
+    name: "PDF to Images",
+    category: "pdf",
+    description:
+      "Render PDF pages as crisp PNG or JPG images and download individually or as ZIP.",
+    icon: FileImage,
+    route: "/tools/pdf-to-images",
+    keywords: ["pdf", "png", "jpg", "images", "render"],
+    component: dynamic(() => import("@/components/tools/pdf/PdfToImagesTool")),
+  },
+  {
+    id: "client-ocr",
+    name: "Image to Text (OCR)",
+    category: "pdf",
+    description:
+      "Extract editable text from scans, screenshots, and photos using Tesseract.js.",
+    icon: ScanText,
+    route: "/tools/client-ocr",
+    keywords: ["ocr", "tesseract", "text", "scan", "image"],
+    component: dynamic(() => import("@/components/tools/pdf/ClientOcrTool")),
+  },
+
+  // 2. Image & Quick-Design Tools
+  {
+    id: "passport-photo",
+    name: "Passport Size Photo Maker",
+    category: "image",
+    description:
+      "Crop to 2x2 in or 35x45mm, set background color, and export an A4 print sheet.",
+    icon: UserSquare2,
+    route: "/tools/passport-photo",
+    keywords: ["passport", "visa", "photo", "id", "a4", "print"],
+    component: dynamic(
+      () => import("@/components/tools/image/PassportPhotoTool")
+    ),
+  },
+  {
+    id: "image-resizer",
+    name: "Exact KB & Pixel Image Resizer",
+    category: "image",
+    description:
+      "Resize by pixels and compress to an exact target KB size in your browser.",
+    icon: Scaling,
+    route: "/tools/image-resizer",
+    keywords: ["resize", "kb", "compress", "image", "pixels"],
+    component: dynamic(() => import("@/components/tools/image/ImageResizerTool")),
+  },
+  {
+    id: "format-converter",
+    name: "Image Format Converter",
+    category: "image",
+    description:
+      "Batch-convert images between WebP, PNG, and JPG with quality control.",
+    icon: RefreshCw,
+    route: "/tools/format-converter",
+    keywords: ["webp", "png", "jpg", "convert", "image"],
+    component: dynamic(
+      () => import("@/components/tools/image/FormatConverterTool")
+    ),
+  },
+  {
+    id: "qr-generator",
+    name: "QR Code Generator",
+    category: "image",
+    description:
+      "Create customizable PNG & SVG QR codes for URLs, Wi-Fi networks, and vCards.",
+    icon: QrCode,
+    route: "/tools/qr-generator",
+    keywords: ["qr", "wifi", "vcard", "url", "barcode"],
+    component: dynamic(() => import("@/components/tools/image/QrGeneratorTool")),
+  },
+
+  // 3. Printable A4 Stationery & Templates
+  {
+    id: "a4-stationery",
+    name: "Printable A4 Stationery Studio",
+    category: "stationery",
+    description:
+      "Generate ruled, 4-line handwriting, dot-grid, graph, and music staff A4 PDFs.",
+    icon: NotebookPen,
+    route: "/tools/a4-stationery",
+    keywords: ["a4", "ruled", "dot grid", "graph", "music staff", "handwriting"],
+    component: dynamic(
+      () => import("@/components/tools/stationery/A4StationeryTool")
+    ),
+  },
+
+  // 4. Media & Audio Utilities
+  {
+    id: "media-trimmer",
+    name: "Audio & Video Trimmer / Compressor",
+    category: "media",
+    description:
+      "Trim audio/video clips and re-encode video resolution/bitrate in browser.",
+    icon: Film,
+    route: "/tools/media-trimmer",
+    keywords: ["video", "audio", "trim", "compress", "wav", "webm"],
+    component: dynamic(
+      () => import("@/components/tools/media/MediaTrimmerTool")
+    ),
+  },
+  {
+    id: "speech-studio",
+    name: "Voice-to-Text & Text-to-Speech",
+    category: "media",
+    description:
+      "Dictate live notes with your microphone or read text aloud using Web Speech API.",
+    icon: Mic,
+    route: "/tools/speech-studio",
+    keywords: ["speech", "tts", "stt", "voice", "dictation", "audio"],
+    component: dynamic(
+      () => import("@/components/tools/media/SpeechStudioTool")
+    ),
+  },
+  {
+    id: "media-downloader",
+    name: "External Media Downloader",
+    category: "media",
+    description:
+      "Modular media downloader client wired to NEXT_PUBLIC_MEDIA_API_URL.",
+    icon: DownloadCloud,
+    route: "/tools/media-downloader",
+    keywords: ["download", "media", "video", "api", "url"],
+    component: dynamic(
+      () => import("@/components/tools/media/MediaDownloaderTool")
+    ),
+  },
+
+  // 5. School, Kids & Stage Resources
+  {
+    id: "stage-resources",
+    name: "Poems, Speeches, Stories & Dialogues",
+    category: "school",
+    description:
+      "Filterable grade-wise poems, 2-3 min speeches, moral stories & fancy dress scripts.",
+    icon: BookOpen,
+    route: "/tools/stage-resources",
+    keywords: ["school", "poem", "speech", "moral story", "fancy dress", "kids"],
+    component: dynamic(
+      () => import("@/components/tools/school/StageResourcesTool")
+    ),
+  },
+  {
+    id: "school-labels",
+    name: "Printable School Labels & Borders",
+    category: "school",
+    description:
+      "Design custom notebook name slips and A4 project borders ready for print.",
+    icon: Tag,
+    route: "/tools/school-labels",
+    keywords: ["labels", "school", "notebook", "border", "printable", "a4"],
+    component: dynamic(
+      () => import("@/components/tools/school/SchoolLabelsTool")
+    ),
+  },
+
+  // 6. Measurement & Unit Converters
+  {
+    id: "unit-converter",
+    name: "All-in-One Unit Converter",
+    category: "units",
+    description:
+      "Convert length, kitchen cups/grams, land units (bigha/marla/kanal), temp, speed & data.",
+    icon: Ruler,
+    route: "/tools/unit-converter",
+    keywords: [
+      "convert",
+      "length",
+      "kitchen",
+      "cups",
+      "bigha",
+      "marla",
+      "mbps",
+      "temperature",
+    ],
+    component: dynamic(
+      () => import("@/components/tools/units/UnitConverterTool")
+    ),
+  },
+
+  // 7. Time, Date & Travel Utilities
+  {
+    id: "world-clock",
+    name: "World Clock & Meeting Planner",
+    category: "time",
+    description:
+      "Compare live time zones and find overlapping business hours for global meetings.",
+    icon: Globe2,
+    route: "/tools/world-clock",
+    keywords: ["timezone", "world clock", "meeting", "utc", "time"],
+    component: dynamic(() => import("@/components/tools/time/WorldClockTool")),
+  },
+  {
+    id: "date-age-calc",
+    name: "Age, Date Diff & Working Days",
+    category: "time",
+    description:
+      "Calculate exact age, days between dates, and business days excluding holidays.",
+    icon: CalendarClock,
+    route: "/tools/date-age-calc",
+    keywords: ["age", "days", "working days", "business days", "date"],
+    component: dynamic(() => import("@/components/tools/time/DateAgeTool")),
+  },
+  {
+    id: "trip-fuel-calc",
+    name: "Trip Fuel Cost Estimator",
+    category: "time",
+    description:
+      "Estimate fuel consumption, total trip cost, and per-passenger split.",
+    icon: Fuel,
+    route: "/tools/trip-fuel-calc",
+    keywords: ["fuel", "trip", "mileage", "petrol", "diesel", "travel"],
+    component: dynamic(() => import("@/components/tools/time/TripFuelTool")),
+  },
+
+  // 8. Financial, Shopping & Tax Calculators
+  {
+    id: "discount-tax-calc",
+    name: "Discount + VAT / GST Calculator",
+    category: "finance",
+    description:
+      "Calculate stacked discounts and inclusive or exclusive GST/VAT totals.",
+    icon: Percent,
+    route: "/tools/discount-tax-calc",
+    keywords: ["discount", "gst", "vat", "tax", "shopping", "sale"],
+    component: dynamic(
+      () => import("@/components/tools/finance/DiscountTaxTool")
+    ),
+  },
+  {
+    id: "unit-price-compare",
+    name: "Unit Price Comparator",
+    category: "finance",
+    description:
+      "Compare grocery packs by price per gram, ml, or piece to spot the best deal.",
+    icon: Scale,
+    route: "/tools/unit-price-compare",
+    keywords: ["unit price", "grocery", "compare", "shopping", "value"],
+    component: dynamic(
+      () => import("@/components/tools/finance/UnitPriceTool")
+    ),
+  },
+  {
+    id: "emi-loan-calc",
+    name: "EMI & Loan Calculator",
+    category: "finance",
+    description:
+      "Compute monthly EMI, total interest payable, and principal breakdown.",
+    icon: Landmark,
+    route: "/tools/emi-loan-calc",
+    keywords: ["emi", "loan", "mortgage", "interest", "finance"],
+    component: dynamic(() => import("@/components/tools/finance/EmiLoanTool")),
+  },
+  {
+    id: "sip-compound-calc",
+    name: "SIP & Compound Interest Calculator",
+    category: "finance",
+    description:
+      "Project wealth growth for monthly SIPs or lump-sum investments with yearly breakdown.",
+    icon: TrendingUp,
+    route: "/tools/sip-compound-calc",
+    keywords: ["sip", "compound interest", "investment", "wealth", "returns"],
+    component: dynamic(
+      () => import("@/components/tools/finance/SipCompoundTool")
+    ),
+  },
+  {
+    id: "gold-price-calc",
+    name: "Gold Weight-to-Price Calculator",
+    category: "finance",
+    description:
+      "Calculate 24K/22K/18K gold jewelry price with making charges and GST.",
+    icon: Coins,
+    route: "/tools/gold-price-calc",
+    keywords: ["gold", "22k", "24k", "jewelry", "making charges"],
+    component: dynamic(
+      () => import("@/components/tools/finance/GoldPriceTool")
+    ),
+  },
+
+  // 9. Health, Fitness & Home Estimators
+  {
+    id: "health-calculators",
+    name: "BMI, BMR, Calories & Water",
+    category: "health-home",
+    description:
+      "Check Body Mass Index, daily calorie needs (Mifflin-St Jeor), and hydration goal.",
+    icon: HeartPulse,
+    route: "/tools/health-calculators",
+    keywords: ["bmi", "bmr", "calories", "water", "health", "fitness"],
+    component: dynamic(
+      () => import("@/components/tools/health-home/HealthCalculatorsTool")
+    ),
+  },
+  {
+    id: "paint-tile-calc",
+    name: "Room Paint & Tile Estimator",
+    category: "health-home",
+    description:
+      "Estimate liters of wall paint and boxes of floor tiles including wastage.",
+    icon: PaintRoller,
+    route: "/tools/paint-tile-calc",
+    keywords: ["paint", "tile", "flooring", "room", "home", "renovation"],
+    component: dynamic(
+      () => import("@/components/tools/health-home/PaintTileTool")
+    ),
+  },
+  {
+    id: "ac-electricity-calc",
+    name: "AC Tonnage & Electricity Bill",
+    category: "health-home",
+    description:
+      "Size your room AC in Tons/BTU and calculate appliance kWh electricity cost.",
+    icon: Zap,
+    route: "/tools/ac-electricity-calc",
+    keywords: ["ac", "tonnage", "electricity", "watt", "kwh", "bill"],
+    component: dynamic(
+      () => import("@/components/tools/health-home/AcElectricityTool")
+    ),
+  },
+
+  // 10. Tech, Security & Device Checks
+  {
+    id: "password-generator",
+    name: "Password Generator & Entropy",
+    category: "tech",
+    description:
+      "Generate cryptographic passwords or passphrases with live entropy bit analysis.",
+    icon: KeyRound,
+    route: "/tools/password-generator",
+    keywords: ["password", "entropy", "security", "passphrase", "random"],
+    component: dynamic(
+      () => import("@/components/tools/tech/PasswordGeneratorTool")
+    ),
+  },
+  {
+    id: "dead-pixel-tester",
+    name: "Screen Dead-Pixel Tester",
+    category: "tech",
+    description:
+      "Full-screen solid colors & test patterns to inspect monitors for dead pixels.",
+    icon: MonitorCheck,
+    route: "/tools/dead-pixel-tester",
+    keywords: ["dead pixel", "screen", "monitor", "display", "color"],
+    component: dynamic(
+      () => import("@/components/tools/tech/DeadPixelTool")
+    ),
+  },
+  {
+    id: "keyboard-tester",
+    name: "Keyboard Key Tester",
+    category: "tech",
+    description:
+      "Interactive QWERTY tester showing live key presses, codes, and sticky keys.",
+    icon: Keyboard,
+    route: "/tools/keyboard-tester",
+    keywords: ["keyboard", "keys", "keycode", "hardware", "test"],
+    component: dynamic(
+      () => import("@/components/tools/tech/KeyboardTesterTool")
+    ),
+  },
+  {
+    id: "mic-webcam-tester",
+    name: "Mic & Webcam Tester",
+    category: "tech",
+    description:
+      "Preview webcam video, capture snapshots, and monitor microphone audio levels.",
+    icon: Webcam,
+    route: "/tools/mic-webcam-tester",
+    keywords: ["mic", "microphone", "webcam", "camera", "audio", "test"],
+    component: dynamic(
+      () => import("@/components/tools/tech/MicWebcamTool")
+    ),
+  },
+
+  // 11. Text & Writing Helpers
+  {
+    id: "text-analyzer",
+    name: "Word Counter & Case Converter",
+    category: "text",
+    description:
+      "Count words, characters, reading time, and transform text across 8 case styles.",
+    icon: FileText,
+    route: "/tools/text-analyzer",
+    keywords: ["word count", "character", "case", "camelCase", "reading time"],
+    component: dynamic(
+      () => import("@/components/tools/text/TextAnalyzerTool")
+    ),
+  },
+  {
+    id: "letter-generator",
+    name: "Formal Letter & Biodata Generator",
+    category: "text",
+    description:
+      "Create Leave, Resignation, Bonafide letters, or simple Biodata and export PDF.",
+    icon: MailCheck,
+    route: "/tools/letter-generator",
+    keywords: ["letter", "leave", "resignation", "biodata", "application", "pdf"],
+    component: dynamic(
+      () => import("@/components/tools/text/LetterGeneratorTool")
+    ),
+  },
+
+  // 12. Fun & Decision Makers
+  {
+    id: "spin-wheel",
+    name: "Spin-the-Wheel Picker",
+    category: "fun",
+    description:
+      "Customize wheel slices and spin with realistic physics to pick a random winner.",
+    icon: Disc3,
+    route: "/tools/spin-wheel",
+    keywords: ["wheel", "spin", "random", "picker", "decision"],
+    component: dynamic(() => import("@/components/tools/fun/SpinWheelTool")),
+  },
+  {
+    id: "dice-coin-teams",
+    name: "Dice, Coin Flip & Team Generator",
+    category: "fun",
+    description:
+      "Roll multi-sided dice, flip coins with stats, and split names into random teams.",
+    icon: Dices,
+    route: "/tools/dice-coin-teams",
+    keywords: ["dice", "coin", "flip", "teams", "random", "shuffle"],
+    component: dynamic(
+      () => import("@/components/tools/fun/DiceCoinTeamsTool")
+    ),
+  },
+  {
+    id: "typing-test",
+    name: "Typing Speed (WPM) Test",
+    category: "fun",
+    description:
+      "Measure your live words-per-minute speed and accuracy over 30s, 60s, or 120s.",
+    icon: Gauge,
+    route: "/tools/typing-test",
+    keywords: ["typing", "wpm", "speed", "accuracy", "keyboard"],
+    component: dynamic(() => import("@/components/tools/fun/TypingTestTool")),
+  },
+];
+
+export function getToolById(id: string): ToolDefinition | undefined {
+  return TOOLS_REGISTRY.find((t) => t.id === id);
+}
