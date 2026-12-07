@@ -39,6 +39,11 @@ import {
   Disc3,
   Dices,
   Gauge,
+  Stamp,
+  Crop,
+  Timer,
+  Receipt,
+  FileCode2,
 } from "lucide-react";
 
 export type ToolCategoryId =
@@ -238,6 +243,17 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["ocr", "tesseract", "text", "scan", "image"],
     component: dynamic(() => import("@/components/tools/pdf/ClientOcrTool")),
   },
+  {
+    id: "pdf-watermark",
+    name: "PDF Watermark & Page Numbers",
+    category: "pdf",
+    description:
+      "Stamp diagonal text watermarks and automatic page numbers onto any PDF locally.",
+    icon: Stamp,
+    route: "/tools/pdf-watermark",
+    keywords: ["pdf", "watermark", "page numbers", "stamp", "confidential"],
+    component: dynamic(() => import("@/components/tools/pdf/PdfWatermarkTool")),
+  },
 
   // 2. Image & Quick-Design Tools
   {
@@ -282,11 +298,22 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     name: "QR Code Generator",
     category: "image",
     description:
-      "Create customizable PNG & SVG QR codes for URLs, Wi-Fi networks, and vCards.",
+      "Create customizable PNG & SVG QR codes for URLs, Wi-Fi, vCards, and UPI payments.",
     icon: QrCode,
     route: "/tools/qr-generator",
-    keywords: ["qr", "wifi", "vcard", "url", "barcode"],
+    keywords: ["qr", "wifi", "vcard", "upi", "url", "barcode"],
     component: dynamic(() => import("@/components/tools/image/QrGeneratorTool")),
+  },
+  {
+    id: "image-cropper",
+    name: "Image Crop, Rotate & Flip",
+    category: "image",
+    description:
+      "Crop to 1:1, 16:9, 4:3, or custom ratios, rotate 90°, flip, and export PNG/JPG/WebP.",
+    icon: Crop,
+    route: "/tools/image-cropper",
+    keywords: ["crop", "rotate", "flip", "image", "aspect ratio"],
+    component: dynamic(() => import("@/components/tools/image/ImageCropperTool")),
   },
 
   // 3. Printable A4 Stationery & Templates
@@ -431,6 +458,17 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["fuel", "trip", "mileage", "petrol", "diesel", "travel"],
     component: dynamic(() => import("@/components/tools/time/TripFuelTool")),
   },
+  {
+    id: "pomodoro-timer",
+    name: "Pomodoro Focus Timer",
+    category: "time",
+    description:
+      "25/5/15 study & deep-work timer with audio chime alerts and session log.",
+    icon: Timer,
+    route: "/tools/pomodoro-timer",
+    keywords: ["pomodoro", "focus", "timer", "study", "productivity"],
+    component: dynamic(() => import("@/components/tools/time/PomodoroTimerTool")),
+  },
 
   // 8. Financial, Shopping & Tax Calculators
   {
@@ -494,6 +532,19 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["gold", "22k", "24k", "jewelry", "making charges"],
     component: dynamic(
       () => import("@/components/tools/finance/GoldPriceTool")
+    ),
+  },
+  {
+    id: "invoice-generator",
+    name: "Invoice & Receipt PDF Generator",
+    category: "finance",
+    description:
+      "Build itemized invoices with tax, discount, and multi-currency support and export PDF.",
+    icon: Receipt,
+    route: "/tools/invoice-generator",
+    keywords: ["invoice", "receipt", "billing", "pdf", "freelance", "gst"],
+    component: dynamic(
+      () => import("@/components/tools/finance/InvoiceGeneratorTool")
     ),
   },
 
@@ -617,6 +668,19 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["letter", "leave", "resignation", "biodata", "application", "pdf"],
     component: dynamic(
       () => import("@/components/tools/text/LetterGeneratorTool")
+    ),
+  },
+  {
+    id: "markdown-pdf",
+    name: "Markdown Studio & PDF Exporter",
+    category: "text",
+    description:
+      "Write Markdown with live formatted preview, copy clean HTML, or export A4 PDF.",
+    icon: FileCode2,
+    route: "/tools/markdown-pdf",
+    keywords: ["markdown", "html", "pdf", "notes", "editor", "preview"],
+    component: dynamic(
+      () => import("@/components/tools/text/MarkdownPdfTool")
     ),
   },
 

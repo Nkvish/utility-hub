@@ -34,6 +34,7 @@ export default function PassportPhotoTool() {
   const [offsetY, setOffsetY] = useState(0);
   const [copies, setCopies] = useState(8);
   const [cutGuides, setCutGuides] = useState(true);
+  const [replaceBgTolerance, setReplaceBgTolerance] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const activePreset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[1];
@@ -76,13 +77,43 @@ export default function PassportPhotoTool() {
       const x = (pxW - drawW) / 2 + (offsetX / 100) * pxW;
       const y = (pxH - drawH) / 2 + (offsetY / 100) * pxH;
       ctx.drawImage(imgEl, x, y, drawW, drawH);
+
+      if (replaceBgTolerance > 0) {
+        const imgData = ctx.getImageData(0, 0, pxW, pxH);
+        const data = imgData.data;
+        // Sample top-left & top-right corner average as backdrop color
+        const tlIdx = 0;
+        const trIdx = (pxW - 1) * 4;
+        const sampleR = Math.round((data[tlIdx] + data[trIdx]) / 2);
+        const sampleG = Math.round((data[tlIdx + 1] + data[trIdx + 1]) / 2);
+        const sampleB = Math.round((data[tlIdx + 2] + data[trIdx + 2]) / 2);
+
+        const bgInt = parseInt(bgColor.replace("#", ""), 16);
+        const targetR = (bgInt >> 16) & 255;
+        const targetG = (bgInt >> 8) & 255;
+        const targetB = bgInt & 255;
+        const maxDist = replaceBgTolerance * 2.5;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const dr = data[i] - sampleR;
+          const dg = data[i + 1] - sampleG;
+          const db = data[i + 2] - sampleB;
+          const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+          if (dist <= maxDist) {
+            data[i] = targetR;
+            data[i + 1] = targetG;
+            data[i + 2] = targetB;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
     } else {
       ctx.fillStyle = "#94a3b8";
       ctx.font = "bold 24px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("Upload Photo", pxW / 2, pxH / 2);
     }
-  }, [imgEl, pxW, pxH, bgColor, zoom, offsetX, offsetY]);
+  }, [imgEl, pxW, pxH, bgColor, zoom, offsetX, offsetY, replaceBgTolerance]);
 
   const exportSinglePng = async () => {
     if (!imgEl || !canvasRef.current) return;
@@ -298,6 +329,20 @@ export default function PassportPhotoTool() {
               />
               <span>Include scissor cut border lines on A4 sheet</span>
             </label>
+            <div className="pt-1">
+              <div className="mb-1 flex justify-between text-xs font-medium">
+                <span>Auto-Replace Plain Backdrop (Tolerance)</span>
+                <span>{replaceBgTolerance === 0 ? "Off" : replaceBgTolerance}</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={45}
+                value={replaceBgTolerance}
+                onChange={(e) => setReplaceBgTolerance(Number(e.target.value))}
+                className="w-full accent-brand-600"
+              />
+            </div>
           </div>
         </div>
       </div>

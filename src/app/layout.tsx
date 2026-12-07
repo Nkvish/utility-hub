@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "37+ privacy-first browser utilities: PDF tools, passport photo maker, A4 printables, converters, calculators, OCR, and device testers with zero server storage.",
+    "42+ privacy-first browser utilities: PDF tools, passport photo maker, A4 printables, invoice maker, converters, calculators, OCR, and device testers.",
   keywords: [
     "merge pdf online free",
     "passport size photo maker",

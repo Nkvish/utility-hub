@@ -58,3 +58,18 @@
    WHERE email = 'your-email@example.com';
    ```
 3. Refresh your app — the **Admin Analytics** button will appear in the top navigation bar, giving you access to `/admin`.
+
+---
+
+## Step 5: Connect a Custom Domain + Google Search Console (Optional Upgrade)
+1. **Buy a domain** (e.g., from Cloudflare Registrar, Namecheap, or Porkbun).
+2. **Add to Vercel:**
+   - Open **Vercel Dashboard → Your Project → Settings → Domains**.
+   - Enter your domain (e.g. `myutilityhub.com`) and click **Add**.
+   - Copy the `A` record (`76.76.21.21`) and `CNAME` (`cname.vercel-dns.com`) shown by Vercel into your domain registrar's DNS settings.
+3. **Update Env & Auth URLs:**
+   - In **Vercel → Environment Variables**, update `NEXT_PUBLIC_SITE_URL` to `https://myutilityhub.com` and redeploy.
+   - In **Supabase → Authentication → URL Configuration**, update **Site URL** to `https://myutilityhub.com` and add `https://myutilityhub.com/auth/callback` to **Redirect URLs**.
+4. **Verify in Google Search Console:**
+   - Go to [search.google.com/search-console](https://search.google.com/search-console) → **Add Property** → **Domain** (verify via DNS TXT record) or **URL prefix**.
+   - Submit `sitemap.xml` under **Sitemaps** so Google indexes all 42+ tool pages.

@@ -6,7 +6,7 @@ import { Download } from "lucide-react";
 import { useTrackTool } from "@/hooks/useTrackTool";
 import { downloadDataUrl, downloadText } from "@/lib/utils";
 
-type QrMode = "url" | "wifi" | "vcard";
+type QrMode = "url" | "wifi" | "vcard" | "upi";
 
 export default function QrGeneratorTool() {
   const { executeWithAuth } = useTrackTool();
@@ -24,6 +24,12 @@ export default function QrGeneratorTool() {
   const [email, setEmail] = useState("jane@example.com");
   const [org, setOrg] = useState("UtilityHub");
 
+  // UPI Payment fields
+  const [upiId, setUpiId] = useState("merchant@upi");
+  const [upiPayee, setUpiPayee] = useState("UtilityHub Store");
+  const [upiAmount, setUpiAmount] = useState("100");
+  const [upiNote, setUpiNote] = useState("Order payment");
+
   // Styling
   const [fgColor, setFgColor] = useState("#0f172a");
   const [bgColor, setBgColor] = useState("#ffffff");
@@ -36,6 +42,16 @@ export default function QrGeneratorTool() {
       return `WIFI:T:${encryption};S:${ssid};P:${
         encryption === "nopass" ? "" : wifiPass
       };;`;
+    }
+    if (mode === "upi") {
+      const params = new URLSearchParams({
+        pa: upiId.trim(),
+        pn: upiPayee.trim(),
+        cu: "INR",
+      });
+      if (upiAmount.trim()) params.set("am", upiAmount.trim());
+      if (upiNote.trim()) params.set("tn", upiNote.trim());
+      return `upi://pay?${params.toString()}`;
     }
     return [
       "BEGIN:VCARD",
@@ -96,12 +112,13 @@ export default function QrGeneratorTool() {
   return (
     <div className="grid gap-8 lg:grid-cols-12">
       <div className="space-y-5 lg:col-span-7">
-        <div className="grid grid-cols-3 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="grid grid-cols-4 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
           {(
             [
               ["url", "URL / Text"],
-              ["wifi", "Wi-Fi Login"],
-              ["vcard", "vCard Contact"],
+              ["wifi", "Wi-Fi"],
+              ["vcard", "vCard"],
+              ["upi", "UPI Pay"],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -214,6 +231,49 @@ export default function QrGeneratorTool() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+          </div>
+        )}
+
+        {mode === "upi" && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-semibold">UPI ID (VPA)</label>
+              <input
+                type="text"
+                value={upiId}
+                onChange={(e) => setUpiId(e.target.value)}
+                placeholder="name@okicici"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Payee Name</label>
+              <input
+                type="text"
+                value={upiPayee}
+                onChange={(e) => setUpiPayee(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Amount (INR, optional)</label>
+              <input
+                type="number"
+                min={0}
+                value={upiAmount}
+                onChange={(e) => setUpiAmount(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Transaction Note</label>
+              <input
+                type="text"
+                value={upiNote}
+                onChange={(e) => setUpiNote(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
