@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="uh-grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0071e3" />
+      <stop offset="55%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#22d3ee" />
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="12" fill="url(#uh-grad)" />
+  <rect x="8.5" y="8.5" width="13.5" height="13.5" rx="3.2" fill="#ffffff" fill-opacity="0.96" />
+  <rect x="26" y="8.5" width="13.5" height="13.5" rx="3.2" fill="#ffffff" fill-opacity="0.48" />
+  <rect x="8.5" y="26" width="13.5" height="13.5" rx="3.2" fill="#ffffff" fill-opacity="0.48" />
+  <path d="M33.2 25L26.5 33H32.3L30.9 40.5L38.2 31.5H32.5L33.2 25Z" fill="#ffffff" />
+</svg>

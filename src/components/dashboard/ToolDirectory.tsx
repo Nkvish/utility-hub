@@ -1,15 +1,16 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Search,
   Star,
   ShieldCheck,
-  Sparkles,
-  ArrowRight,
+  ArrowUpRight,
   X,
+  Zap,
+  Layers,
 } from "lucide-react";
 import {
   CATEGORY_MAP,
@@ -17,11 +18,19 @@ import {
   TOOLS_REGISTRY,
   type ToolCategoryId,
 } from "@/config/toolsRegistry";
-import { useFavorites } from "@/components/tools/ToolShell";
+import { useFavorites } from "@/hooks/useFavorites";
+
+const QUICK_PICKS = [
+  "pdf-merge",
+  "passport-photo",
+  "a4-stationery",
+  "invoice-generator",
+];
 
 export function ToolDirectory() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const initialCat = searchParams.get("category") as
+  const urlCat = searchParams.get("category") as
     | ToolCategoryId
     | "favorites"
     | null;
@@ -29,14 +38,37 @@ export function ToolDirectory() {
   const [query, setQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<
     ToolCategoryId | "all" | "favorites"
-  >(
-    initialCat &&
-      (initialCat === "favorites" || initialCat in CATEGORY_MAP)
-      ? initialCat
-      : "all"
-  );
+  >("all");
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const { favorites, toggleFavorite } = useFavorites();
+
+  // Sync URL query param (?category=...) from Left Sidebar navigation
+  useEffect(() => {
+    if (urlCat && (urlCat === "favorites" || urlCat in CATEGORY_MAP)) {
+      setSelectedCategory(urlCat);
+    } else {
+      setSelectedCategory("all");
+    }
+  }, [urlCat]);
+
+  // Ctrl+K / Cmd+K shortcut to focus search
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const selectCategory = (cat: ToolCategoryId | "all" | "favorites") => {
+    setSelectedCategory(cat);
+    if (cat === "all") router.push("/", { scroll: false });
+    else router.push(`/?category=${cat}`, { scroll: false });
+  };
 
   const filteredTools = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -61,154 +93,192 @@ export function ToolDirectory() {
     });
   }, [query, selectedCategory, favorites]);
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: TOOLS_REGISTRY.length };
-    for (const tool of TOOLS_REGISTRY) {
-      counts[tool.category] = (counts[tool.category] ?? 0) + 1;
-    }
-    return counts;
-  }, []);
+  const quickTools = useMemo(
+    () =>
+      QUICK_PICKS.map((id) => TOOLS_REGISTRY.find((t) => t.id === id)).filter(
+        Boolean
+      ),
+    []
+  );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Hero Banner */}
-      <section className="relative mb-8 overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-900 via-indigo-950 to-brand-900 p-6 text-white shadow-lg dark:border-slate-800 sm:p-10">
-        <div className="relative z-10 max-w-3xl">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-indigo-100 backdrop-blur">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-            <span>
-              100% Client-Side Execution • Zero File Uploads • Free-Tier Stack
-            </span>
+    <div className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+      {/* Compact Bento Header Grid */}
+      <section className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+        {/* Main Search & Hero Bento Tile */}
+        <div className="bento-card flex flex-col justify-between p-5 lg:col-span-7">
+          <div>
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-brand-600/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-cyan-400/15 dark:text-cyan-300">
+              <Zap className="h-3 w-3" />
+              <span>All-in-One Everyday Utility Hub</span>
+            </div>
+            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">
+              Fast, private browser utilities—zero server uploads.
+            </h1>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Search {TOOLS_REGISTRY.length} tools across 12 categories: PDFs,
+              passport photos, A4 stationery, invoices, converters, OCR & device
+              checks.
+            </p>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
-            All-in-One Everyday Utility Hub
-          </h1>
-          <p className="mt-2.5 text-sm text-indigo-100/90 sm:text-base">
-            {TOOLS_REGISTRY.length} fast, privacy-first tools across 12
-            categories—PDFs, passport photos, A4 printables, OCR, converters,
-            calculators, and device checks right in your browser.
-          </p>
 
-          {/* Search Bar */}
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search any tool (e.g. merge pdf, passport, bigha, gst, qr, ocr)..."
-                className="w-full rounded-2xl border border-white/15 bg-white py-3 pl-11 pr-10 text-sm text-slate-900 shadow-lg outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-brand-400"
-              />
-              {query && (
+          <div className="relative mt-4">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-cyan-400/70" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search tools (merge pdf, passport, invoice, qr, bigha, ocr)..."
+              className="w-full rounded-xl border border-black/[0.08] bg-[#f5f5f7] py-2.5 pl-10 pr-20 text-sm text-slate-900 outline-none transition focus:border-brand-600 focus:bg-white dark:border-cyan-500/25 dark:bg-slate-950/80 dark:text-white dark:focus:border-cyan-400"
+            />
+            <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
+              {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800"
                   aria-label="Clear search"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
+              ) : (
+                <kbd className="hidden rounded-md border border-black/10 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 sm:inline-block dark:border-cyan-500/25 dark:bg-slate-900 dark:text-cyan-300/70">
+                  Ctrl K
+                </kbd>
               )}
             </div>
           </div>
         </div>
 
-        {/* Subtle decorative background glow */}
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-brand-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 right-24 h-64 w-64 rounded-full bg-cyan-400/10 blur-3xl" />
-      </section>
+        {/* Quick-Launch Bento Tile */}
+        <div className="bento-card flex flex-col justify-between p-4 lg:col-span-3">
+          <div className="mb-2.5 flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-cyan-300/80">
+              Quick Launch
+            </span>
+            <Layers className="h-3.5 w-3.5 text-slate-400 dark:text-cyan-400" />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {quickTools.map((qt) => {
+              if (!qt) return null;
+              const QIcon = qt.icon;
+              return (
+                <Link
+                  key={qt.id}
+                  href={qt.route}
+                  className="flex items-center gap-2 rounded-xl border border-black/[0.05] bg-[#f5f5f7]/80 p-2 text-xs font-semibold text-slate-800 transition hover:border-brand-600/30 hover:bg-white dark:border-cyan-500/15 dark:bg-slate-950/60 dark:text-slate-200 dark:hover:border-cyan-400/50 dark:hover:text-cyan-200"
+                >
+                  <QIcon className="h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-cyan-400" />
+                  <span className="truncate">{qt.name}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
 
-      {/* Category Filter Tabs */}
-      <section className="mb-6">
-        <div className="flex items-center gap-2 overflow-x-auto pb-2">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("all")}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-              selectedCategory === "all"
-                ? "bg-brand-600 text-white shadow-sm"
-                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>All Tools ({categoryCounts.all})</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("favorites")}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-              selectedCategory === "favorites"
-                ? "bg-amber-500 text-white shadow-sm"
-                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-            }`}
-          >
-            <Star
-              className={`h-3.5 w-3.5 ${
-                selectedCategory === "favorites"
-                  ? "fill-white"
-                  : "text-amber-500"
-              }`}
-            />
-            <span>Favorites ({favorites.length})</span>
-          </button>
-
-          {TOOL_CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                selectedCategory === cat.id
-                  ? "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900"
-                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-              }`}
-            >
-              <span className={`h-2 w-2 rounded-full ${cat.accentColor}`} />
-              <span>{cat.shortLabel}</span>
-              <span className="opacity-60">
-                ({categoryCounts[cat.id] ?? 0})
-              </span>
-            </button>
-          ))}
+        {/* Privacy & Stats Bento Tile */}
+        <div className="bento-card flex flex-col justify-between p-4 lg:col-span-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-cyan-300/80">
+              Architecture
+            </span>
+            <ShieldCheck className="h-4 w-4 text-emerald-500 dark:text-cyan-400" />
+          </div>
+          <div className="my-2">
+            <p className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              {TOOLS_REGISTRY.length}
+            </p>
+            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              Local browser tools
+            </p>
+          </div>
+          <div className="rounded-xl bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 dark:bg-cyan-500/10 dark:text-cyan-300">
+            0 KB uploaded to server
+          </div>
         </div>
       </section>
 
-      {/* Results Header */}
-      <div className="mb-4 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+      {/* Compact Mobile / Quick Category Filter Strip */}
+      <section className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:hidden">
+        <button
+          type="button"
+          onClick={() => selectCategory("all")}
+          className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+            selectedCategory === "all"
+              ? "bg-brand-600 text-white dark:bg-cyan-500/25 dark:text-cyan-200"
+              : "bento-card text-slate-600 dark:text-slate-300"
+          }`}
+        >
+          All ({TOOLS_REGISTRY.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => selectCategory("favorites")}
+          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+            selectedCategory === "favorites"
+              ? "bg-amber-500 text-white"
+              : "bento-card text-slate-600 dark:text-slate-300"
+          }`}
+        >
+          <Star className="h-3 w-3" />
+          <span>Favorites ({favorites.length})</span>
+        </button>
+        {TOOL_CATEGORIES.map((cat) => (
+          <button
+            key={cat.id}
+            type="button"
+            onClick={() => selectCategory(cat.id)}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              selectedCategory === cat.id
+                ? "bg-slate-900 text-white dark:bg-cyan-500/25 dark:text-cyan-200"
+                : "bento-card text-slate-600 dark:text-slate-300"
+            }`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${cat.accentColor}`} />
+            <span>{cat.shortLabel}</span>
+          </button>
+        ))}
+      </section>
+
+      {/* Active Filter Status Bar */}
+      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>
-          Showing <strong className="text-slate-900 dark:text-white">{filteredTools.length}</strong>{" "}
+          Showing{" "}
+          <strong className="text-slate-900 dark:text-white">
+            {filteredTools.length}
+          </strong>{" "}
           {filteredTools.length === 1 ? "utility" : "utilities"}
           {selectedCategory !== "all" &&
             selectedCategory !== "favorites" &&
             ` in ${CATEGORY_MAP[selectedCategory].label}`}
+          {selectedCategory === "favorites" && " in Favorites"}
         </span>
         {(query || selectedCategory !== "all") && (
           <button
             type="button"
             onClick={() => {
               setQuery("");
-              setSelectedCategory("all");
+              selectCategory("all");
             }}
-            className="font-semibold text-brand-600 hover:underline dark:text-brand-400"
+            className="font-semibold text-brand-600 hover:underline dark:text-cyan-400"
           >
             Reset filters
           </button>
         )}
       </div>
 
-      {/* Tool Grid */}
+      {/* Compact Bento Tool Grid */}
       {filteredTools.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-800 dark:bg-slate-900">
+        <div className="bento-card p-12 text-center">
           <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
             {selectedCategory === "favorites"
-              ? "You haven't favorited any tools yet. Click the star icon on any tool card to pin it here."
+              ? "You haven't favorited any tools yet. Click the star icon on any bento tile to pin it here."
               : "No tools matched your search query."}
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filteredTools.map((tool) => {
             const Icon = tool.icon;
             const cat = CATEGORY_MAP[tool.category];
@@ -217,15 +287,15 @@ export function ToolDirectory() {
             return (
               <div
                 key={tool.id}
-                className="group relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-brand-700"
+                className="bento-card bento-card-hover group relative flex flex-col justify-between p-4"
               >
                 <div>
                   <div className="mb-3 flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-950/60 dark:text-brand-400 dark:group-hover:bg-brand-600 dark:group-hover:text-white">
-                        <Icon className="h-5 w-5" />
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600/10 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white dark:bg-cyan-500/15 dark:text-cyan-300 dark:group-hover:bg-cyan-400 dark:group-hover:text-slate-950">
+                        <Icon className="h-4 w-4" />
                       </div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-black/[0.04] px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-white/[0.06] dark:text-slate-300">
                         <span
                           className={`h-1.5 w-1.5 rounded-full ${cat.accentColor}`}
                         />
@@ -236,13 +306,13 @@ export function ToolDirectory() {
                     <button
                       type="button"
                       onClick={() => toggleFavorite(tool.id)}
-                      className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-amber-500 dark:hover:bg-slate-800"
+                      className="rounded-lg p-1 text-slate-400 transition hover:bg-black/[0.05] hover:text-amber-500 dark:hover:bg-white/[0.08]"
                       aria-label={
                         isFav ? "Remove from favorites" : "Add to favorites"
                       }
                     >
                       <Star
-                        className={`h-4 w-4 ${
+                        className={`h-3.5 w-3.5 ${
                           isFav
                             ? "fill-amber-400 text-amber-500"
                             : "text-slate-400"
@@ -252,22 +322,22 @@ export function ToolDirectory() {
                   </div>
 
                   <Link href={tool.route} className="block">
-                    <h2 className="text-base font-semibold text-slate-900 transition group-hover:text-brand-600 dark:text-white dark:group-hover:text-brand-400">
+                    <h2 className="text-sm font-bold tracking-tight text-slate-900 transition group-hover:text-brand-600 dark:text-white dark:group-hover:text-cyan-300">
                       {tool.name}
                     </h2>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                       {tool.description}
                     </p>
                   </Link>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                <div className="mt-3.5 flex items-center justify-between border-t border-black/[0.05] pt-2.5 dark:border-cyan-500/10">
                   <Link
                     href={tool.route}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 transition group-hover:gap-2 dark:text-brand-400"
+                    className="inline-flex w-full items-center justify-between text-[11px] font-semibold text-brand-600 dark:text-cyan-400"
                   >
-                    <span>Open Tool</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <span>Launch Tool</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </Link>
                 </div>
               </div>

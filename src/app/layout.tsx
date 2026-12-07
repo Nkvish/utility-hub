@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { AuthProvider } from "@/context/AuthContext";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
+import { AppShell } from "@/components/layout/AppShell";
 import { AuthModal } from "@/components/auth/AuthModal";
 
 const siteUrl =
@@ -52,9 +51,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col font-sans">
         <ThemeProvider>
           <AuthProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
+            <AppShell>{children}</AppShell>
             <AuthModal />
           </AuthProvider>
         </ThemeProvider>

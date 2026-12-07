@@ -9,8 +9,8 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
-  Sparkles,
 } from "lucide-react";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { useAuth } from "@/context/AuthContext";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -155,12 +155,10 @@ export function AuthModal() {
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4 dark:border-slate-800">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-              <Sparkles className="h-4 w-4" />
-            </div>
+      <div className="bento-card relative w-full max-w-md overflow-hidden shadow-2xl">
+        <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-cyan-500/15">
+          <div className="flex items-center gap-3">
+            <BrandLogo size={34} />
             <div>
               <h2
                 id="auth-modal-title"
