@@ -11,6 +11,8 @@ import {
   X,
   Zap,
   Layers,
+  Flame,
+  ArrowDownWideNarrow,
 } from "lucide-react";
 import {
   CATEGORY_MAP,
@@ -19,6 +21,9 @@ import {
   type ToolCategoryId,
 } from "@/config/toolsRegistry";
 import { useFavorites } from "@/hooks/useFavorites";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+
+type SortMode = "usage" | "default" | "az";
 
 const QUICK_PICKS = [
   "pdf-merge",
@@ -39,9 +44,51 @@ export function ToolDirectory() {
   const [selectedCategory, setSelectedCategory] = useState<
     ToolCategoryId | "all" | "favorites"
   >("all");
+  const [sortBy, setSortBy] = useState<SortMode>("usage");
+  const [usageCounts, setUsageCounts] = useState<Record<string, number>>({});
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const { favorites, toggleFavorite } = useFavorites();
+
+  // Load global usage counts via Supabase RPC (with localStorage fallback)
+  useEffect(() => {
+    let active = true;
+
+    const loadLocalFallback = () => {
+      try {
+        const raw = localStorage.getItem("utilityhub_local_usage_v1");
+        if (raw && active) {
+          setUsageCounts((prev) => ({ ...JSON.parse(raw), ...prev }));
+        }
+      } catch {
+        // ignore
+      }
+    };
+
+    const loadGlobalCounts = async () => {
+      loadLocalFallback();
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
+      const { data, error } = await supabase.rpc("get_tool_usage_counts");
+      if (!error && Array.isArray(data) && active) {
+        const mapped: Record<string, number> = {};
+        for (const row of data as Array<{
+          tool_id: string;
+          usage_count: number;
+        }>) {
+          mapped[row.tool_id] = Number(row.usage_count) || 0;
+        }
+        setUsageCounts(mapped);
+      }
+    };
+
+    loadGlobalCounts();
+    window.addEventListener("utilityhub:usage-updated", loadGlobalCounts);
+    return () => {
+      active = false;
+      window.removeEventListener("utilityhub:usage-updated", loadGlobalCounts);
+    };
+  }, []);
 
   // Sync URL query param (?category=...) from Left Sidebar navigation
   useEffect(() => {
@@ -72,7 +119,7 @@ export function ToolDirectory() {
 
   const filteredTools = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return TOOLS_REGISTRY.filter((tool) => {
+    const list = TOOLS_REGISTRY.filter((tool) => {
       if (selectedCategory === "favorites" && !favorites.includes(tool.id)) {
         return false;
       }
@@ -91,7 +138,17 @@ export function ToolDirectory() {
         CATEGORY_MAP[tool.category].label.toLowerCase().includes(q)
       );
     });
-  }, [query, selectedCategory, favorites]);
+
+    if (sortBy === "az") {
+      return [...list].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (sortBy === "usage") {
+      return [...list].sort(
+        (a, b) => (usageCounts[b.id] ?? 0) - (usageCounts[a.id] ?? 0)
+      );
+    }
+    return list;
+  }, [query, selectedCategory, favorites, sortBy, usageCounts]);
 
   const quickTools = useMemo(
     () =>
@@ -241,8 +298,8 @@ export function ToolDirectory() {
         ))}
       </section>
 
-      {/* Active Filter Status Bar */}
-      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+      {/* Active Filter Status & Sort Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
         <span>
           Showing{" "}
           <strong className="text-slate-900 dark:text-white">
@@ -254,18 +311,45 @@ export function ToolDirectory() {
             ` in ${CATEGORY_MAP[selectedCategory].label}`}
           {selectedCategory === "favorites" && " in Favorites"}
         </span>
-        {(query || selectedCategory !== "all") && (
-          <button
-            type="button"
-            onClick={() => {
-              setQuery("");
-              selectCategory("all");
-            }}
-            className="font-semibold text-brand-600 hover:underline dark:text-cyan-400"
-          >
-            Reset filters
-          </button>
-        )}
+
+        <div className="flex items-center gap-2.5">
+          {(query || selectedCategory !== "all") && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                selectCategory("all");
+              }}
+              className="font-semibold text-brand-600 hover:underline dark:text-cyan-400"
+            >
+              Reset filters
+            </button>
+          )}
+
+          <div className="bento-card inline-flex items-center gap-1 p-0.5">
+            <ArrowDownWideNarrow className="ml-2 h-3.5 w-3.5 text-slate-400 dark:text-cyan-400" />
+            {(
+              [
+                ["usage", "Most Used"],
+                ["default", "Default"],
+                ["az", "A–Z"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setSortBy(id)}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                  sortBy === id
+                    ? "bg-brand-600 text-white dark:bg-cyan-500/25 dark:text-cyan-200"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Compact Bento Tool Grid */}
@@ -336,7 +420,15 @@ export function ToolDirectory() {
                     href={tool.route}
                     className="inline-flex w-full items-center justify-between text-[11px] font-semibold text-brand-600 dark:text-cyan-400"
                   >
-                    <span>Launch Tool</span>
+                    <span className="inline-flex items-center gap-2">
+                      <span>Launch Tool</span>
+                      {(usageCounts[tool.id] ?? 0) > 0 && (
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-orange-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-orange-600 dark:bg-orange-400/15 dark:text-orange-300">
+                          <Flame className="h-2.5 w-2.5" />
+                          {usageCounts[tool.id]}
+                        </span>
+                      )}
+                    </span>
                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </Link>
                 </div>

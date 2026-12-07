@@ -20,6 +20,19 @@ export function useTrackTool() {
       const now = new Date().toISOString();
 
       try {
+        const raw = localStorage.getItem("utilityhub_local_usage_v1");
+        const localCounts: Record<string, number> = raw ? JSON.parse(raw) : {};
+        localCounts[toolId] = (localCounts[toolId] ?? 0) + 1;
+        localStorage.setItem(
+          "utilityhub_local_usage_v1",
+          JSON.stringify(localCounts)
+        );
+        window.dispatchEvent(new Event("utilityhub:usage-updated"));
+      } catch {
+        // ignore storage errors
+      }
+
+      try {
         await Promise.allSettled([
           supabase.from("tool_usage_logs").insert({
             user_id: user.id,

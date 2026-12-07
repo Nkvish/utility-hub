@@ -155,6 +155,22 @@ CREATE POLICY "Admins can read all tool usage logs"
   TO authenticated
   USING (public.is_admin());
 
+-- 9. PUBLIC AGGREGATED TOOL USAGE COUNTS (NO PII EXPOSED)
+CREATE OR REPLACE FUNCTION public.get_tool_usage_counts()
+RETURNS TABLE (tool_id TEXT, usage_count BIGINT)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT tool_id, COUNT(*)::BIGINT AS usage_count
+  FROM public.tool_usage_logs
+  GROUP BY tool_id
+  ORDER BY usage_count DESC;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.get_tool_usage_counts() TO anon, authenticated;
+
 -- ============================================================================
 -- OPTIONAL: PROMOTE YOUR FIRST ADMIN USER AFTER SIGNING UP
 -- Replace 'admin@yourdomain.com' with your email and run:
