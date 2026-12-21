@@ -28,16 +28,18 @@ export function ToolShell({
   const Icon = tool.icon;
   const isFav = favorites.includes(tool.id);
 
+  const isGame = tool.category === "games";
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
       <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <Link
-            href={`/?category=${tool.category}`}
+            href={isGame ? "/games" : `/?category=${tool.category}`}
             className="bento-card inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-white dark:text-slate-200"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back</span>
+            <span>{isGame ? "All Games" : "Back"}</span>
           </Link>
           {category && (
             <span className="rounded-full bg-brand-600/10 px-3 py-1 text-xs font-semibold text-brand-700 dark:bg-cyan-400/15 dark:text-cyan-300">
@@ -47,7 +49,12 @@ export function ToolShell({
         </div>
 
         <div className="flex items-center gap-2">
-          {user ? (
+          {isGame ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Free to Play • Scores Saved Locally
+            </span>
+          ) : user ? (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/40 dark:text-emerald-300">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Signed in — Ready

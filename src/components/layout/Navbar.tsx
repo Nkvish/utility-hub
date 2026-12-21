@@ -11,10 +11,12 @@ import {
   User as UserIcon,
   Menu,
   Sparkles,
+  Gamepad2,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/components/layout/ThemeProvider";
 import { BrandLogo } from "@/components/layout/BrandLogo";
+import { GAMES_LIST } from "@/config/toolsRegistry";
 
 export function Navbar({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
   const { user, profile, openAuthModal, signOut, loading } = useAuth();
@@ -43,6 +45,17 @@ export function Navbar({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
             <Sparkles className="h-3 w-3 text-brand-600 dark:text-cyan-400" />
             <span>Zero Server File Storage • 100% In-Browser</span>
           </div>
+
+          <Link
+            href="/games"
+            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-pink-500 to-cyan-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:opacity-90"
+          >
+            <Gamepad2 className="h-3.5 w-3.5" />
+            <span>Games</span>
+            <span className="hidden rounded-full bg-white/25 px-1.5 py-0.2 text-[10px] sm:inline">
+              {GAMES_LIST.length}
+            </span>
+          </Link>
         </div>
 
         <div className="flex items-center gap-2">

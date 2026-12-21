@@ -173,9 +173,9 @@ export function ToolDirectory() {
               Fast, private browser utilities—zero server uploads.
             </h1>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Search {TOOLS_REGISTRY.length} tools across 12 categories: PDFs,
-              passport photos, A4 stationery, invoices, converters, OCR & device
-              checks.
+              Search {TOOLS_REGISTRY.length} tools across {TOOL_CATEGORIES.length} categories: PDFs,
+              passport photos, A4 stationery, invoices, converters, OCR, device
+              checks & HTML5 games.
             </p>
           </div>
 
@@ -421,7 +421,7 @@ export function ToolDirectory() {
                     className="inline-flex w-full items-center justify-between text-[11px] font-semibold text-brand-600 dark:text-cyan-400"
                   >
                     <span className="inline-flex items-center gap-2">
-                      <span>Launch Tool</span>
+                      <span>{tool.category === "games" ? "Play Game" : "Launch Tool"}</span>
                       {(usageCounts[tool.id] ?? 0) > 0 && (
                         <span className="inline-flex items-center gap-0.5 rounded-full bg-orange-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-orange-600 dark:bg-orange-400/15 dark:text-orange-300">
                           <Flame className="h-2.5 w-2.5" />

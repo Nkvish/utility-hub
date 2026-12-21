@@ -41,7 +41,8 @@ export default async function ToolPage({ params }: ToolPageProps) {
     name: tool.name,
     description: tool.description,
     url: `${siteUrl}${tool.route}`,
-    applicationCategory: "UtilitiesApplication",
+    applicationCategory:
+      tool.category === "games" ? "GameApplication" : "UtilitiesApplication",
     operatingSystem: "Any",
     offers: {
       "@type": "Offer",

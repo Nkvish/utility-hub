@@ -133,11 +133,16 @@ export function AppSidebar({
             Categories
           </p>
           {TOOL_CATEGORIES.map((cat) => {
-            const active = isHome && activeCat === cat.id;
+            const isGames = cat.id === "games";
+            const active = isGames
+              ? pathname === "/games" ||
+                pathname.startsWith("/tools/game-") ||
+                (isHome && activeCat === "games")
+              : isHome && activeCat === cat.id;
             return (
               <Link
                 key={cat.id}
-                href={`/?category=${cat.id}`}
+                href={isGames ? "/games" : `/?category=${cat.id}`}
                 onClick={onCloseMobile}
                 className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition ${
                   active

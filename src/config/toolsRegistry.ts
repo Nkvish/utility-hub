@@ -44,6 +44,28 @@ import {
   Timer,
   Receipt,
   FileCode2,
+  Gamepad2,
+  LayoutGrid,
+  Boxes,
+  FlaskConical,
+  Bomb,
+  Brain,
+  Zap as ZapIcon,
+  Plane,
+  Bug,
+  BrickWall,
+  SpellCheck2,
+  HelpCircle,
+  Orbit,
+  Target,
+  Activity,
+  Grid3X3,
+  Hash,
+  CarFront,
+  Music2,
+  Atom,
+  Footprints,
+  Bike,
 } from "lucide-react";
 
 export type ToolCategoryId =
@@ -58,7 +80,10 @@ export type ToolCategoryId =
   | "health-home"
   | "tech"
   | "text"
-  | "fun";
+  | "fun"
+  | "games";
+
+export type GameGenreId = "puzzle" | "arcade" | "word" | "idle" | "sports";
 
 export interface ToolCategoryMeta {
   id: ToolCategoryId;
@@ -72,6 +97,7 @@ export interface ToolDefinition {
   id: string;
   name: string;
   category: ToolCategoryId;
+  genre?: GameGenreId;
   description: string;
   icon: LucideIcon;
   route: string;
@@ -160,9 +186,17 @@ export const TOOL_CATEGORIES: ToolCategoryMeta[] = [
   {
     id: "fun",
     label: "Fun & Decision Makers",
-    shortLabel: "Fun & Games",
+    shortLabel: "Fun & Random",
     description: "Spin-the-wheel, dice/coin/teams & WPM typing speed test.",
     accentColor: "bg-orange-500",
+  },
+  {
+    id: "games",
+    label: "HTML5 Games Arcade",
+    shortLabel: "Games",
+    description:
+      "21 free browser games: puzzles, kart battle, rhythm, alchemy craft, stunt bike, runners & trivia.",
+    accentColor: "bg-pink-500",
   },
 ];
 
@@ -720,7 +754,272 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["typing", "wpm", "speed", "accuracy", "keyboard"],
     component: dynamic(() => import("@/components/tools/fun/TypingTestTool")),
   },
+
+  // 13. HTML5 Games Arcade (16 games across 5 top genres)
+  {
+    id: "game-2048",
+    name: "2048 Neon Merge",
+    category: "games",
+    genre: "puzzle",
+    description:
+      "Slide and merge numbered tiles to reach 2048 with undo and swipe support.",
+    icon: LayoutGrid,
+    route: "/tools/game-2048",
+    keywords: ["game", "2048", "merge", "puzzle", "tiles", "numbers"],
+    component: dynamic(() => import("@/components/tools/games/Merge2048Game")),
+  },
+  {
+    id: "game-block-drop",
+    name: "Block Drop 8×8",
+    category: "games",
+    genre: "puzzle",
+    description:
+      "Place polyomino shapes on an 8×8 board and clear rows or columns for combos.",
+    icon: Boxes,
+    route: "/tools/game-block-drop",
+    keywords: ["game", "block", "woodoku", "puzzle", "tetris", "combo"],
+    component: dynamic(() => import("@/components/tools/games/BlockDropGame")),
+  },
+  {
+    id: "game-color-sort",
+    name: "Color Sort Tubes",
+    category: "games",
+    genre: "puzzle",
+    description:
+      "Pour matching liquid colors between glass tubes with unlimited undo and levels.",
+    icon: FlaskConical,
+    route: "/tools/game-color-sort",
+    keywords: ["game", "water sort", "color sort", "puzzle", "tubes"],
+    component: dynamic(() => import("@/components/tools/games/ColorSortGame")),
+  },
+  {
+    id: "game-minesweeper",
+    name: "Minesweeper Classic",
+    category: "games",
+    genre: "puzzle",
+    description:
+      "Uncover safe tiles with logic, flag mines on desktop or mobile, and beat best times.",
+    icon: Bomb,
+    route: "/tools/game-minesweeper",
+    keywords: ["game", "minesweeper", "mines", "logic", "puzzle"],
+    component: dynamic(() => import("@/components/tools/games/MinesweeperGame")),
+  },
+  {
+    id: "game-memory-match",
+    name: "Memory Card Match",
+    category: "games",
+    genre: "puzzle",
+    description:
+      "Flip cards to match pairs across 4×4, 6×4, or 6×6 grids in minimal moves.",
+    icon: Brain,
+    route: "/tools/game-memory-match",
+    keywords: ["game", "memory", "cards", "match", "pairs", "brain"],
+    component: dynamic(() => import("@/components/tools/games/MemoryMatchGame")),
+  },
+  {
+    id: "game-sudoku",
+    name: "Sudoku Classic",
+    category: "games",
+    genre: "puzzle",
+    description:
+      "Infinite Easy, Medium, and Hard Sudoku puzzles with hints and mistake highlights.",
+    icon: Grid3X3,
+    route: "/tools/game-sudoku",
+    keywords: ["game", "sudoku", "numbers", "logic", "puzzle"],
+    component: dynamic(() => import("@/components/tools/games/SudokuMiniGame")),
+  },
+  {
+    id: "game-neon-runner",
+    name: "Sky Dash Runner",
+    category: "games",
+    genre: "arcade",
+    description:
+      "Endless one-tap runner with double-jump, ducking under drones, coins & speed ramp.",
+    icon: ZapIcon,
+    route: "/tools/game-neon-runner",
+    keywords: ["game", "runner", "endless", "arcade", "jump", "coins"],
+    component: dynamic(() => import("@/components/tools/games/NeonRunnerGame")),
+  },
+  {
+    id: "game-flappy-bounce",
+    name: "Flappy Neon Jet",
+    category: "games",
+    genre: "arcade",
+    description:
+      "One-tap arcade flyer — thread the needle through glowing gates and chase high scores.",
+    icon: Plane,
+    route: "/tools/game-flappy-bounce",
+    keywords: ["game", "flappy", "arcade", "tap", "fly", "endless"],
+    component: dynamic(() => import("@/components/tools/games/FlappyBounceGame")),
+  },
+  {
+    id: "game-snake",
+    name: "Snake Arena",
+    category: "games",
+    genre: "arcade",
+    description:
+      "Classic snake with wrap/solid wall toggle, speed modes, swipe & touch D-pad.",
+    icon: Bug,
+    route: "/tools/game-snake",
+    keywords: ["game", "snake", "retro", "arcade", "classic"],
+    component: dynamic(() => import("@/components/tools/games/SnakeArenaGame")),
+  },
+  {
+    id: "game-brick-breaker",
+    name: "Brick Breaker Arcade",
+    category: "games",
+    genre: "arcade",
+    description:
+      "Smash multi-hit brick walls across escalating levels with smooth paddle controls.",
+    icon: BrickWall,
+    route: "/tools/game-brick-breaker",
+    keywords: ["game", "brick", "breakout", "arcade", "ball", "paddle"],
+    component: dynamic(
+      () => import("@/components/tools/games/BrickBreakerGame")
+    ),
+  },
+  {
+    id: "game-word-guess",
+    name: "5-Letter Word Guess",
+    category: "games",
+    genre: "word",
+    description:
+      "Guess the hidden 5-letter word in 6 attempts with color hints and win streaks.",
+    icon: SpellCheck2,
+    route: "/tools/game-word-guess",
+    keywords: ["game", "word", "wordle", "guess", "vocabulary", "streak"],
+    component: dynamic(() => import("@/components/tools/games/WordGuessGame")),
+  },
+  {
+    id: "game-trivia-quiz",
+    name: "Quick Trivia Blitz",
+    category: "games",
+    genre: "word",
+    description:
+      "Timed 10-question quizzes across Tech, Science, World & General knowledge.",
+    icon: HelpCircle,
+    route: "/tools/game-trivia-quiz",
+    keywords: ["game", "trivia", "quiz", "knowledge", "questions"],
+    component: dynamic(() => import("@/components/tools/games/TriviaQuizGame")),
+  },
+  {
+    id: "game-cyber-clicker",
+    name: "Orbit Energy Clicker",
+    category: "games",
+    genre: "idle",
+    description:
+      "Tap to harvest energy, buy auto-miners, trigger 2× boosts & prestige with auto-save.",
+    icon: Orbit,
+    route: "/tools/game-cyber-clicker",
+    keywords: ["game", "idle", "clicker", "tycoon", "upgrade", "incremental"],
+    component: dynamic(
+      () => import("@/components/tools/games/CyberClickerGame")
+    ),
+  },
+  {
+    id: "game-penalty-kick",
+    name: "Penalty Shootout",
+    category: "games",
+    genre: "sports",
+    description:
+      "Aim your shots past a diving AI goalkeeper and build an unstoppable goal streak.",
+    icon: Target,
+    route: "/tools/game-penalty-kick",
+    keywords: ["game", "penalty", "soccer", "football", "sports", "goal"],
+    component: dynamic(
+      () => import("@/components/tools/games/PenaltyKickGame")
+    ),
+  },
+  {
+    id: "game-reaction-reflex",
+    name: "Reaction & Aim Trainer",
+    category: "games",
+    genre: "sports",
+    description:
+      "Measure your millisecond reaction time and test precision in a 20s target drill.",
+    icon: Activity,
+    route: "/tools/game-reaction-reflex",
+    keywords: ["game", "reaction", "aim", "reflex", "speed", "trainer"],
+    component: dynamic(
+      () => import("@/components/tools/games/ReactionReflexGame")
+    ),
+  },
+  {
+    id: "game-tic-tac-toe",
+    name: "Tic-Tac-Toe Pro",
+    category: "games",
+    genre: "sports",
+    description:
+      "Play against Easy AI, unbeatable Minimax AI, or a friend on the same screen.",
+    icon: Hash,
+    route: "/tools/game-tic-tac-toe",
+    keywords: ["game", "tic tac toe", "xo", "ai", "minimax", "multiplayer"],
+    component: dynamic(() => import("@/components/tools/games/TicTacToeAiGame")),
+  },
+  {
+    id: "game-kart-arena",
+    name: "Turbo Kart Arena",
+    category: "games",
+    genre: "arcade",
+    description:
+      "Top-down kart battle arena with boost pads, shields, rockets & AI rivals.",
+    icon: CarFront,
+    route: "/tools/game-kart-arena",
+    keywords: ["game", "kart", "smash karts", "racing", "battle", "arena", "rockets"],
+    component: dynamic(() => import("@/components/tools/games/KartArenaGame")),
+  },
+  {
+    id: "game-rhythm-beat",
+    name: "Neon Beat Drop",
+    category: "games",
+    genre: "arcade",
+    description:
+      "4-lane rhythm arrow battle with synthesized beats, combos & 3 tempo modes.",
+    icon: Music2,
+    route: "/tools/game-rhythm-beat",
+    keywords: ["game", "rhythm", "music", "fnf", "beat", "arrows", "friday night"],
+    component: dynamic(() => import("@/components/tools/games/RhythmBeatGame")),
+  },
+  {
+    id: "game-element-craft",
+    name: "Alchemy Craft Lab",
+    category: "games",
+    genre: "puzzle",
+    description:
+      "Combine Water, Fire, Earth & Air to unlock 100+ handcrafted & endless inventions.",
+    icon: Atom,
+    route: "/tools/game-element-craft",
+    keywords: ["game", "craft", "infinite craft", "alchemy", "elements", "combine"],
+    component: dynamic(() => import("@/components/tools/games/ElementCraftGame")),
+  },
+  {
+    id: "game-lane-dash",
+    name: "Candy Lane Dash",
+    category: "games",
+    genre: "arcade",
+    description:
+      "3-lane endless runner — swipe to dodge walls, jump low barriers & collect gems.",
+    icon: Footprints,
+    route: "/tools/game-lane-dash",
+    keywords: ["game", "lane runner", "om nom run", "subway", "dash", "endless"],
+    component: dynamic(() => import("@/components/tools/games/LaneDashGame")),
+  },
+  {
+    id: "game-stunt-bike",
+    name: "Stunt Moto X",
+    category: "games",
+    genre: "sports",
+    description:
+      "2D physics stunt dirt-bike course — hit ramps, land mid-air flips & reach the flag.",
+    icon: Bike,
+    route: "/tools/game-stunt-bike",
+    keywords: ["game", "moto", "moto x3m", "bike", "stunt", "flip", "physics"],
+    component: dynamic(() => import("@/components/tools/games/StuntBikeGame")),
+  },
 ];
+
+export const GAMES_LIST = TOOLS_REGISTRY.filter((t) => t.category === "games");
+export { Gamepad2 };
 
 export function getToolById(id: string): ToolDefinition | undefined {
   return TOOLS_REGISTRY.find((t) => t.id === id);
