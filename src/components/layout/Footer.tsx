@@ -13,9 +13,39 @@ export function Footer() {
             processed 100% locally in your browser.
           </span>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
           <Link href="/" className="hover:text-slate-900 dark:hover:text-cyan-300">
             All Tools
+          </Link>
+          <Link
+            href="/games"
+            className="hover:text-slate-900 dark:hover:text-cyan-300"
+          >
+            Games
+          </Link>
+          <Link
+            href="/about"
+            className="hover:text-slate-900 dark:hover:text-cyan-300"
+          >
+            About
+          </Link>
+          <Link
+            href="/privacy"
+            className="hover:text-slate-900 dark:hover:text-cyan-300"
+          >
+            Privacy
+          </Link>
+          <Link
+            href="/terms"
+            className="hover:text-slate-900 dark:hover:text-cyan-300"
+          >
+            Terms
+          </Link>
+          <Link
+            href="/contact"
+            className="hover:text-slate-900 dark:hover:text-cyan-300"
+          >
+            Contact
           </Link>
           <Link
             href="/admin"
