@@ -18,7 +18,8 @@ export function AdSlot({
   label?: string;
   className?: string;
 }) {
-  const client = process.env.NEXT_PUBLIC_ADSENSE_CLIENT;
+  const client =
+    process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "ca-pub-4346963032538227";
   const pushedRef = useRef(false);
 
   useEffect(() => {
