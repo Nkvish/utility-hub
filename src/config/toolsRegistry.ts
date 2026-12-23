@@ -66,6 +66,23 @@ import {
   Atom,
   Footprints,
   Bike,
+  Eraser,
+  Palette,
+  SwatchBook,
+  ImagePlus,
+  FileDown,
+  Braces,
+  Sparkles,
+  Clock,
+  CalendarCheck,
+  LayoutDashboard,
+  CreditCard,
+  AtSign,
+  Database,
+  UserCircle2,
+  Notebook,
+  Link2,
+  Globe,
 } from "lucide-react";
 
 export type ToolCategoryId =
@@ -288,6 +305,17 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["pdf", "watermark", "page numbers", "stamp", "confidential"],
     component: dynamic(() => import("@/components/tools/pdf/PdfWatermarkTool")),
   },
+  {
+    id: "text-to-pdf",
+    name: "Text to PDF Exporter",
+    category: "pdf",
+    description:
+      "Paste notes, essays, or plain text and export a clean multi-page printable PDF.",
+    icon: FileDown,
+    route: "/tools/text-to-pdf",
+    keywords: ["text to pdf", "plain text", "export pdf", "notes", "printable"],
+    component: dynamic(() => import("@/components/tools/pdf/TextToPdfTool")),
+  },
 
   // 2. Image & Quick-Design Tools
   {
@@ -348,6 +376,52 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     route: "/tools/image-cropper",
     keywords: ["crop", "rotate", "flip", "image", "aspect ratio"],
     component: dynamic(() => import("@/components/tools/image/ImageCropperTool")),
+  },
+  {
+    id: "bg-remover",
+    name: "Background Remover",
+    category: "image",
+    description:
+      "Remove solid or clean image backgrounds locally with tolerance & edge-flood controls.",
+    icon: Eraser,
+    route: "/tools/bg-remover",
+    keywords: ["background remover", "transparent png", "cutout", "eraser"],
+    component: dynamic(() => import("@/components/tools/image/BgRemoverTool")),
+  },
+  {
+    id: "color-palette-extractor",
+    name: "Color Palette Extractor",
+    category: "image",
+    description:
+      "Upload any photo or screenshot to extract dominant HEX colors and CSS variables.",
+    icon: Palette,
+    route: "/tools/color-palette-extractor",
+    keywords: ["color palette", "extractor", "hex", "image colors", "css"],
+    component: dynamic(
+      () => import("@/components/tools/image/ColorPaletteExtractorTool")
+    ),
+  },
+  {
+    id: "color-harmony",
+    name: "Color Harmony Generator",
+    category: "image",
+    description:
+      "Build complementary, triadic, analogous & monochromatic palettes from any hue.",
+    icon: SwatchBook,
+    route: "/tools/color-harmony",
+    keywords: ["color harmony", "palette generator", "triadic", "analogous", "hsl"],
+    component: dynamic(() => import("@/components/tools/image/ColorHarmonyTool")),
+  },
+  {
+    id: "text-to-image",
+    name: "Text to Social Image Card",
+    category: "image",
+    description:
+      "Turn quotes or snippets into gradient PNG cards sized for X, Instagram, or LinkedIn.",
+    icon: ImagePlus,
+    route: "/tools/text-to-image",
+    keywords: ["text to image", "quote card", "social card", "png generator"],
+    component: dynamic(() => import("@/components/tools/image/TextToImageTool")),
   },
 
   // 3. Printable A4 Stationery & Templates
@@ -503,6 +577,41 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["pomodoro", "focus", "timer", "study", "productivity"],
     component: dynamic(() => import("@/components/tools/time/PomodoroTimerTool")),
   },
+  {
+    id: "timestamp-converter",
+    name: "UNIX Timestamp Converter",
+    category: "time",
+    description:
+      "Convert UNIX seconds/ms to human dates across 12 world timezones with a live clock.",
+    icon: Clock,
+    route: "/tools/timestamp-converter",
+    keywords: ["unix", "timestamp", "epoch", "utc", "timezone", "date converter"],
+    component: dynamic(
+      () => import("@/components/tools/time/TimestampConverterTool")
+    ),
+  },
+  {
+    id: "habit-tracker",
+    name: "Habit Tracker & Streaks",
+    category: "time",
+    description:
+      "Build daily habits with a 7-day check-in grid and streak counter saved locally.",
+    icon: CalendarCheck,
+    route: "/tools/habit-tracker",
+    keywords: ["habit", "tracker", "streaks", "daily", "productivity", "routine"],
+    component: dynamic(() => import("@/components/tools/time/HabitTrackerTool")),
+  },
+  {
+    id: "mini-life-dashboard",
+    name: "Mini Life Dashboard",
+    category: "time",
+    description:
+      "Calm daily focus snapshot with live clock, top 3 intentions, breath timer & notes.",
+    icon: LayoutDashboard,
+    route: "/tools/mini-life-dashboard",
+    keywords: ["life dashboard", "daily focus", "intentions", "calm", "clock"],
+    component: dynamic(() => import("@/components/tools/time/LifeDashboardTool")),
+  },
 
   // 8. Financial, Shopping & Tax Calculators
   {
@@ -579,6 +688,19 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["invoice", "receipt", "billing", "pdf", "freelance", "gst"],
     component: dynamic(
       () => import("@/components/tools/finance/InvoiceGeneratorTool")
+    ),
+  },
+  {
+    id: "subscription-calculator",
+    name: "Subscription Cost Calculator",
+    category: "finance",
+    description:
+      "Add monthly/yearly subscriptions and uncover your true annual, daily & 5-year cost.",
+    icon: CreditCard,
+    route: "/tools/subscription-calculator",
+    keywords: ["subscription", "calculator", "recurring", "budget", "annual cost"],
+    component: dynamic(
+      () => import("@/components/tools/finance/SubscriptionCalcTool")
     ),
   },
 
@@ -676,6 +798,41 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
       () => import("@/components/tools/tech/MicWebcamTool")
     ),
   },
+  {
+    id: "second-brain",
+    name: "Second Brain Quick Notes",
+    category: "tech",
+    description:
+      "Capture notes, links, and ideas with tags, pins, instant search & JSON backup.",
+    icon: Notebook,
+    route: "/tools/second-brain",
+    keywords: ["second brain", "notes", "inbox", "ideas", "bookmarks", "local"],
+    component: dynamic(() => import("@/components/tools/tech/SecondBrainTool")),
+  },
+  {
+    id: "bio-page-builder",
+    name: "Bio Page (Link-in-Bio) Builder",
+    category: "tech",
+    description:
+      "Create a clean Linktree-style bio page with live preview and export index.html.",
+    icon: Link2,
+    route: "/tools/bio-page-builder",
+    keywords: ["bio page", "linktree", "links", "html export", "creator"],
+    component: dynamic(
+      () => import("@/components/tools/tech/BioPageBuilderTool")
+    ),
+  },
+  {
+    id: "link-preview",
+    name: "Open Graph & Link Preview Studio",
+    category: "tech",
+    description:
+      "Preview social share cards, parse pasted <head> HTML & generate OG meta tags.",
+    icon: Globe,
+    route: "/tools/link-preview",
+    keywords: ["open graph", "link preview", "og tags", "meta tags", "seo"],
+    component: dynamic(() => import("@/components/tools/tech/LinkPreviewTool")),
+  },
 
   // 11. Text & Writing Helpers
   {
@@ -717,6 +874,30 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
       () => import("@/components/tools/text/MarkdownPdfTool")
     ),
   },
+  {
+    id: "json-formatter",
+    name: "JSON Formatter & Validator",
+    category: "text",
+    description:
+      "Format, minify, sort keys, and validate JSON with instant syntax error feedback.",
+    icon: Braces,
+    route: "/tools/json-formatter",
+    keywords: ["json", "formatter", "validator", "minify", "pretty print"],
+    component: dynamic(
+      () => import("@/components/tools/text/JsonFormatterTool")
+    ),
+  },
+  {
+    id: "text-cleaner",
+    name: "Text Cleaner & Sanitizer",
+    category: "text",
+    description:
+      "Strip extra spaces, line breaks, duplicates, HTML tags, URLs & weird Unicode.",
+    icon: Sparkles,
+    route: "/tools/text-cleaner",
+    keywords: ["text cleaner", "sanitize", "strip spaces", "unicode", "dedupe"],
+    component: dynamic(() => import("@/components/tools/text/TextCleanerTool")),
+  },
 
   // 12. Fun & Decision Makers
   {
@@ -754,8 +935,47 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     keywords: ["typing", "wpm", "speed", "accuracy", "keyboard"],
     component: dynamic(() => import("@/components/tools/fun/TypingTestTool")),
   },
+  {
+    id: "nickname-generator",
+    name: "Nickname & Handle Generator",
+    category: "fun",
+    description:
+      "Spin gamer-style usernames with adjustable vibes (Cyber, Pro, Chill, Mythic).",
+    icon: AtSign,
+    route: "/tools/nickname-generator",
+    keywords: ["nickname", "username", "gamertag", "handle", "generator"],
+    component: dynamic(
+      () => import("@/components/tools/fun/NicknameGeneratorTool")
+    ),
+  },
+  {
+    id: "random-data-generator",
+    name: "Random Mock Data Generator",
+    category: "fun",
+    description:
+      "Generate fake names, emails, phones, cities, UUIDs & balances as JSON or CSV.",
+    icon: Database,
+    route: "/tools/random-data-generator",
+    keywords: ["mock data", "fake data", "random", "json", "csv", "testing"],
+    component: dynamic(
+      () => import("@/components/tools/fun/RandomDataGeneratorTool")
+    ),
+  },
+  {
+    id: "internet-persona-generator",
+    name: "Internet Persona Generator",
+    category: "fun",
+    description:
+      "Roll a playful online persona card with handle, setup stack, traits & aura score.",
+    icon: UserCircle2,
+    route: "/tools/internet-persona-generator",
+    keywords: ["persona", "internet", "bio", "archetype", "random", "fun"],
+    component: dynamic(
+      () => import("@/components/tools/fun/PersonaGeneratorTool")
+    ),
+  },
 
-  // 13. HTML5 Games Arcade (16 games across 5 top genres)
+  // 13. HTML5 Games Arcade (21 games across 5 top genres)
   {
     id: "game-2048",
     name: "2048 Neon Merge",

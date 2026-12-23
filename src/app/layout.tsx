@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "60+ privacy-first browser utilities & free HTML5 games: PDF tools, passport photo maker, A4 printables, invoice maker, converters, OCR, and 21 instant arcade, puzzle, kart, rhythm, alchemy & stunt games.",
+    "80+ privacy-first browser utilities & free HTML5 games: PDF tools, background remover, color palettes, JSON formatter, passport photos, habit tracker, bio builder & 21 instant arcade games.",
   keywords: [
     "merge pdf online free",
     "passport size photo maker",
