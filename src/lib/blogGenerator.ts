@@ -399,23 +399,40 @@ Search volume: ${trend.traffic} (${trend.geo}).
 Return ONLY valid JSON matching:
 {"title":string,"subtitle":string,"excerpt":string,"category":"product"|"tech"|"travel"|"country"|"knowledge"|"finance"|"politics"|"business"|"lifestyle"|"news"|"sports"|"entertainment","entityField":"actor"|"musician"|"athlete"|"politician"|"business"|"product"|"travel"|"country"|"finance"|"knowledge"|"tech"|"lifestyle"|"news","compareLeftTitle":string,"compareRightTitle":string,"highlightsTitle":string,"highlights":[{"rank":number,"title":string,"detail":string,"badge":string}],"voicesTitle":string,"voices":[{"role":string,"take":string}],"verdictLabel":string,"keyTakeaways":string[],"sections":[{"heading":string,"paragraphs":string[],"bullets"?:string[]}],"pros":string[],"cons":string[],"conclusion":string,"faqs":[{"question":string,"answer":string}]}`;
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.7 },
-        }),
+    const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    let parsed: Partial<BlogPost> | null = null;
+    for (const model of models) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.7 },
+          }),
+        }
+      );
+      if (!res.ok) continue;
+      const data = await res.json();
+      const rawText = (data?.candidates?.[0]?.content?.parts ?? [])
+        .map((p: { text?: string }) => p?.text || "")
+        .join("")
+        .trim()
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/\s*```$/, "");
+      if (!rawText) continue;
+      try {
+        parsed = JSON.parse(rawText) as Partial<BlogPost>;
+      } catch {
+        const m = rawText.match(/\{[\s\S]*\}/);
+        if (m) parsed = JSON.parse(m[0]) as Partial<BlogPost>;
       }
-    );
-    if (!res.ok) return fallback;
-    const data = await res.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) return fallback;
-    const parsed = JSON.parse(rawText) as Partial<BlogPost>;
-    if (!parsed.title || !Array.isArray(parsed.sections) || !parsed.conclusion) {
+      if (parsed?.title && Array.isArray(parsed.sections) && parsed.conclusion) break;
+    }
+    if (!parsed || !parsed.title || !Array.isArray(parsed.sections) || !parsed.conclusion) {
       return fallback;
     }
 

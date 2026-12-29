@@ -433,74 +433,160 @@ function universalFieldPrompt() {
 CRITICAL: NEVER invent movies for a politician, athlete, CEO, or news story. Match every highlight, comparison, and perspective strictly to their real field.`;
 }
 
-async function maybePolishWithGemini(trend, fallback) {
+async function callGemini(apiKey, model, prompt, useSearch) {
+  const body = {
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature: 0.7,
+    },
+  };
+  if (useSearch) {
+    body.tools = [{ google_search: {} }];
+  }
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }
+  );
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    console.warn(`[AI] ${model} (search=${useSearch}) HTTP ${res.status}: ${errText.slice(0, 260)}`);
+    return null;
+  }
+  const data = await res.json();
+  const raw = data?.candidates?.[0]?.content?.parts
+    ?.map((part) => part?.text || "")
+    .join("")
+    .trim();
+  if (!raw) {
+    console.warn(`[AI] ${model} returned empty content.`);
+    return null;
+  }
+  // Strip markdown code fences if search grounding returns fenced JSON
+  const cleaned = raw
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const match = cleaned.match(/\{[\s\S]*\}/);
+    if (match) {
+      try {
+        return JSON.parse(match[0]);
+      } catch {
+        // fall through
+      }
+    }
+    console.warn(`[AI] ${model} returned invalid JSON (first 200 chars): ${cleaned.slice(0, 200)}`);
+    return null;
+  }
+}
+
+function countWords(post) {
+  const chunks = [
+    post.title || "",
+    post.subtitle || "",
+    post.conclusion || "",
+    ...(post.keyTakeaways || []),
+    ...(post.pros || []),
+    ...(post.cons || []),
+    ...(post.sections || []).flatMap((s) => [s.heading || "", ...(s.paragraphs || []), ...(s.bullets || [])]),
+    ...(post.highlights || []).map((h) => `${h.title || ""} ${h.detail || ""}`),
+    ...(post.voices || []).map((v) => v.take || ""),
+  ];
+  return chunks.join(" ").trim().split(/\s+/).filter(Boolean).length;
+}
+
+async function generateWithGemini(trend, fallback) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    console.log(`[AI] GEMINI_API_KEY not set; using structured editorial generator for "${trend.slug}".`);
-    return fallback;
+    console.warn(`[QUALITY GATE] GEMINI_API_KEY is NOT set in GitHub Secrets. Skipping "${trend.slug}" instead of publishing low-quality boilerplate.`);
+    return null;
   }
-  try {
-    const prompt = `Write an engaging, deeply informed, human-sounding blog article JSON about "${trend.title}".
+
+  const prompt = `You are a senior magazine editor writing a deeply researched, vivid, genuinely human blog article about "${trend.title}".
 ${universalFieldPrompt()}
-Headlines: ${trend.news.map((n) => `${n.source}: ${n.title}`).join(" | ") || "none"}
-Traffic: ${trend.traffic} (${trend.geo}).
+
+News context (use as a starting point, DO NOT just repeat headlines):
+${trend.news.map((n) => `- ${n.source}: ${n.title}`).join("\n") || "None"}
+Search traffic: ${trend.traffic} (${trend.geo}).
+
+Editorial quality bar (STRICT):
+1. Write 600–950 words of natural, engaging prose across 3–4 substantive sections (no filler like "Today's Google Trends spike puts...").
+2. Include 5 specific, accurate, ranked items in "highlights" (e.g., if actor/director → 5 real best movies with year & why they matter; if athlete → 5 real career stats/titles/clutch moments; if politician → 5 real major policies/milestones; if musician → 5 real songs/albums; if product → real specs/alternatives; if travel → 5 real spots).
+3. Put REAL domain-specific highs & lows in "pros" / "cons" (3–4 specific bullets each — NEVER generic meta lines like "High search momentum" or "Multi-source coverage").
+4. Include 3–4 distinct perspectives in "voices" (e.g., Critics, Longtime Fans, Analysts, Buyers, Locals).
+5. Include 2–3 sharp FAQs with real factual answers.
+
 Return ONLY valid JSON:
-{"title":string,"subtitle":string,"excerpt":string,"category":"product"|"tech"|"travel"|"country"|"knowledge"|"finance"|"politics"|"business"|"lifestyle"|"news"|"sports"|"entertainment","entityField":"actor"|"musician"|"athlete"|"politician"|"business"|"product"|"travel"|"country"|"finance"|"knowledge"|"tech"|"lifestyle"|"news","compareLeftTitle":string,"compareRightTitle":string,"highlightsTitle":string,"highlights":[{"rank":number,"title":string,"detail":string,"badge":string}],"voicesTitle":string,"voices":[{"role":string,"take":string}],"verdictLabel":string,"keyTakeaways":string[],"sections":[{"heading":string,"paragraphs":string[],"bullets"?:string[]}],"pros":string[],"cons":string[],"conclusion":string,"faqs":[{"question":string,"answer":string}]}`;
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.7 },
-        }),
-      }
-    );
-    if (!res.ok) {
-      const errText = await res.text().catch(() => "");
-      console.warn(`[AI] Gemini HTTP ${res.status} for "${trend.slug}": ${errText.slice(0, 220)}`);
-      return fallback;
+{"title":string,"subtitle":string,"excerpt":string,"category":"product"|"tech"|"travel"|"country"|"knowledge"|"finance"|"politics"|"business"|"lifestyle"|"news"|"sports"|"entertainment","entityField":"actor"|"musician"|"athlete"|"politician"|"business"|"product"|"travel"|"country"|"finance"|"knowledge"|"tech"|"lifestyle"|"news","compareLeftTitle":string,"compareRightTitle":string,"highlightsTitle":string,"highlights":[{"rank":number,"title":string,"detail":string,"badge":string}],"voicesTitle":string,"voices":[{"role":string,"take":string}],"verdictLabel":string,"overallScore":number,"verdictTag":string,"specs":[{"label":string,"value":string}],"ratings":[{"label":string,"score":number}],"keyTakeaways":string[],"sections":[{"heading":string,"paragraphs":string[],"bullets"?:string[],"callout"?:string}],"pros":string[],"cons":string[],"conclusion":string,"faqs":[{"question":string,"answer":string}]}`;
+
+  // Try latest models with Google Search grounding first, then standard JSON mode
+  const attempts = [
+    ["gemini-2.5-flash", true],
+    ["gemini-2.5-flash", false],
+    ["gemini-2.0-flash", true],
+    ["gemini-2.0-flash", false],
+  ];
+
+  let parsed = null;
+  for (const [model, useSearch] of attempts) {
+    parsed = await callGemini(apiKey, model, prompt, useSearch);
+    if (parsed) {
+      console.log(`[AI] Generated "${trend.slug}" via ${model} (search=${useSearch}).`);
+      break;
     }
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) {
-      console.warn(`[AI] Gemini returned empty text for "${trend.slug}".`);
-      return fallback;
-    }
-    const parsed = JSON.parse(text);
-    if (!parsed.title || !Array.isArray(parsed.sections) || !parsed.conclusion) {
-      console.warn(`[AI] Gemini JSON missing required fields for "${trend.slug}".`);
-      return fallback;
-    }
-    console.log(`[AI] Enhanced "${trend.slug}" as [${parsed.category || fallback.category}/${parsed.entityField || fallback.entityField}] via Gemini.`);
-    return {
-      ...fallback,
-      title: parsed.title,
-      subtitle: parsed.subtitle || fallback.subtitle,
-      excerpt: parsed.excerpt || fallback.excerpt,
-      category: parsed.category || fallback.category,
-      entityField: parsed.entityField || fallback.entityField,
-      isProduct: (parsed.category || fallback.category) === "product",
-      compareLeftTitle: parsed.compareLeftTitle || fallback.compareLeftTitle,
-      compareRightTitle: parsed.compareRightTitle || fallback.compareRightTitle,
-      highlightsTitle: parsed.highlightsTitle || fallback.highlightsTitle,
-      highlights: parsed.highlights?.length ? parsed.highlights : fallback.highlights,
-      voicesTitle: parsed.voicesTitle || fallback.voicesTitle,
-      voices: parsed.voices?.length ? parsed.voices : fallback.voices,
-      verdictLabel: parsed.verdictLabel || fallback.verdictLabel,
-      keyTakeaways: parsed.keyTakeaways?.length ? parsed.keyTakeaways : fallback.keyTakeaways,
-      sections: parsed.sections,
-      pros: parsed.pros?.length ? parsed.pros : fallback.pros,
-      cons: parsed.cons?.length ? parsed.cons : fallback.cons,
-      conclusion: parsed.conclusion,
-      faqs: parsed.faqs?.length ? parsed.faqs : fallback.faqs,
-      sourceType: "rss-ai",
-    };
-  } catch (err) {
-    console.warn(`[AI] Gemini error for "${trend.slug}":`, err?.message || err);
-    return fallback;
   }
+
+  if (!parsed || !parsed.title || !Array.isArray(parsed.sections) || !parsed.conclusion) {
+    console.warn(`[QUALITY GATE] Skipping "${trend.slug}" — AI did not return valid article JSON.`);
+    return null;
+  }
+
+  const candidate = {
+    ...fallback,
+    title: parsed.title,
+    subtitle: parsed.subtitle || fallback.subtitle,
+    excerpt: parsed.excerpt || fallback.excerpt,
+    category: parsed.category || fallback.category,
+    entityField: parsed.entityField || fallback.entityField,
+    isProduct: (parsed.category || fallback.category) === "product",
+    compareLeftTitle: parsed.compareLeftTitle || fallback.compareLeftTitle,
+    compareRightTitle: parsed.compareRightTitle || fallback.compareRightTitle,
+    highlightsTitle: parsed.highlightsTitle || fallback.highlightsTitle,
+    highlights: Array.isArray(parsed.highlights) ? parsed.highlights : [],
+    voicesTitle: parsed.voicesTitle || fallback.voicesTitle,
+    voices: Array.isArray(parsed.voices) ? parsed.voices : [],
+    verdictLabel: parsed.verdictLabel || fallback.verdictLabel,
+    overallScore: typeof parsed.overallScore === "number" ? parsed.overallScore : fallback.overallScore,
+    verdictTag: parsed.verdictTag || fallback.verdictTag,
+    specs: Array.isArray(parsed.specs) && parsed.specs.length > 0 ? parsed.specs : fallback.specs,
+    ratings: Array.isArray(parsed.ratings) && parsed.ratings.length > 0 ? parsed.ratings : fallback.ratings,
+    keyTakeaways: Array.isArray(parsed.keyTakeaways) && parsed.keyTakeaways.length > 0 ? parsed.keyTakeaways : fallback.keyTakeaways,
+    sections: parsed.sections,
+    pros: Array.isArray(parsed.pros) ? parsed.pros : [],
+    cons: Array.isArray(parsed.cons) ? parsed.cons : [],
+    conclusion: parsed.conclusion,
+    faqs: Array.isArray(parsed.faqs) ? parsed.faqs : [],
+    readMinutes: Math.max(4, Math.ceil(countWords(parsed) / 200)),
+    sourceType: "rss-ai",
+  };
+
+  const words = countWords(candidate);
+  if (words < 320 || candidate.highlights.length < 3 || candidate.voices.length < 2) {
+    console.warn(
+      `[QUALITY GATE] Rejected "${trend.slug}" (words=${words}, highlights=${candidate.highlights.length}, voices=${candidate.voices.length}).`
+    );
+    return null;
+  }
+
+  return candidate;
 }
 
 async function main() {
@@ -568,9 +654,18 @@ async function main() {
   const newPosts = [];
   for (const trend of picked) {
     const base = buildPost(trend);
-    const finalPost = await maybePolishWithGemini(trend, base);
-    newPosts.push(finalPost);
-    console.log(`Published: [${finalPost.category}] ${finalPost.slug}`);
+    const aiPost = await generateWithGemini(trend, base);
+    if (!aiPost) {
+      console.log(`Skipped "${trend.slug}" (quality gate requires verified AI article).`);
+      continue;
+    }
+    newPosts.push(aiPost);
+    console.log(`Published: [${aiPost.category}/${aiPost.entityField}] ${aiPost.slug} (${countWords(aiPost)} words)`);
+  }
+
+  if (newPosts.length === 0) {
+    console.log("No articles passed quality gate — posts.json left unchanged.");
+    return;
   }
 
   const merged = [...newPosts, ...existing].slice(0, MAX_STORED_POSTS);

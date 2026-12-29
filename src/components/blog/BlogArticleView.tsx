@@ -109,7 +109,12 @@ export function BlogArticleView({
             )}
             {post.sourceType === "rss-ai" && (
               <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/15 px-3 py-1 text-violet-700 dark:text-violet-300">
-                <Sparkles className="h-3.5 w-3.5" /> AI-Polished Draft
+                <Sparkles className="h-3.5 w-3.5" /> AI Deep-Dive
+              </span>
+            )}
+            {post.sourceType === "rss-live" && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-3 py-1 text-amber-800 dark:text-amber-300">
+                <Sparkles className="h-3.5 w-3.5" /> Quick RSS Briefing
               </span>
             )}
             <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">

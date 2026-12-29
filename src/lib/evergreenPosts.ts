@@ -2,6 +2,153 @@ import type { BlogPost } from "@/lib/blogTypes";
 
 export const EVERGREEN_POSTS: BlogPost[] = [
   {
+    slug: "clint-eastwood-best-movies-moments-legacy",
+    title: "Clint Eastwood: Best Movies Ranked, Iconic Moments, Tougher Chapters & Legacy",
+    subtitle:
+      "Seven decades of Hollywood grit—from Spaghetti Western icons and Best Picture Oscars to polarizing detours and what fans still debate.",
+    excerpt:
+      "Why is Clint Eastwood still talked about every time cinema comes up? Here's his ranked best movies, career highs, rougher moments, and cultural legacy.",
+    category: "entertainment",
+    isProduct: false,
+    author: "UtilityHub Editorial Desk",
+    publishedAt: "December 30, 2026",
+    readMinutes: 6,
+    sourceType: "evergreen",
+    overallScore: 9.3,
+    verdictTag: "Hollywood Icon",
+    verdictLabel: "Legacy & Cultural Verdict",
+    compareLeftTitle: "Best Moments & Iconic Highlights",
+    compareRightTitle: "Tougher Chapters & Criticism",
+    highlightsTitle: "Clint Eastwood's Best Movies (Ranked)",
+    voicesTitle: "What Film Critics & Fans Are Saying",
+    keyTakeaways: [
+      "Rarely in Hollywood has one person dominated both sides of the camera—iconic leading man and four-time Oscar winner.",
+      "Unforgiven (1992) and Million Dollar Baby (2004) cement his reputation as one of America's sharpest minimalist directors.",
+      "Late-career misses and polarizing public moments keep debates lively, yet few filmographies cast a shadow this wide.",
+    ],
+    specs: [
+      { label: "Active Since", value: "1955 – Present (70+ years in cinema)" },
+      { label: "Academy Awards", value: "4 Oscars (2× Best Director, 2× Best Picture)" },
+      { label: "Signature Roles", value: "Man with No Name · Dirty Harry · William Munny" },
+      { label: "Directing Style", value: "One-take speed, natural light, restrained emotion" },
+    ],
+    ratings: [
+      { label: "Cultural Influence", score: 9.8 },
+      { label: "Directing Craft", score: 9.4 },
+      { label: "Iconic Screen Presence", score: 9.7 },
+      { label: "Consistency Across 7 Decades", score: 8.4 },
+    ],
+    highlights: [
+      {
+        rank: 1,
+        title: "Unforgiven (1992)",
+        badge: "4 Oscars · Masterpiece",
+        detail:
+          "Deconstructs the Western myth Eastwood himself helped create. Bleak, poetic, and arguably the greatest film of his entire career—actor and director operating at peak power.",
+      },
+      {
+        rank: 2,
+        title: "The Good, the Bad and the Ugly (1966)",
+        badge: "Iconic Western",
+        detail:
+          "Sergio Leone's widescreen epic plus Ennio Morricone's score turned the silent poncho-wearing drifter into one of cinema's most recognizable silhouettes.",
+      },
+      {
+        rank: 3,
+        title: "Million Dollar Baby (2004)",
+        badge: "Best Picture Winner",
+        detail:
+          "Starts like a classic underdog boxing drama and shifts into an unforgettable, devastating character study anchored by Hilary Swank and Morgan Freeman.",
+      },
+      {
+        rank: 4,
+        title: "Mystic River (2003)",
+        badge: "Dark Drama",
+        detail:
+          "A gripping Boston tragedy showing Eastwood's restraint behind the camera—letting powerhouse performances carry raw grief and moral weight.",
+      },
+      {
+        rank: 5,
+        title: "Gran Torino (2008)",
+        badge: "Fan Favorite",
+        detail:
+          "One of his final great starring turns, balancing gruff humor with surprising vulnerability and a memorable redemption arc.",
+      },
+      {
+        rank: 6,
+        title: "Dirty Harry (1971)",
+        badge: "Pop-Culture Classic",
+        detail:
+          "Defined the gritty '70s cop thriller and gave cinema one of its most quoted lines—still sparking debates about vigilante heroism.",
+      },
+      {
+        rank: 7,
+        title: "Letters from Iwo Jima (2006)",
+        badge: "Critics' Pick",
+        detail:
+          "Paired with Flags of Our Fathers, this compassionate Japanese-language war drama stunned critics with its empathy and visual restraint.",
+      },
+    ],
+    sections: [
+      {
+        heading: "From TV Cowboy to One of Cinema's Greatest Directors",
+        paragraphs: [
+          "Most movie stars fade once the action roles slow down. Clint Eastwood pulled off the rarest second act in Hollywood: taking everything he learned on Sergio Leone and Don Siegel sets and turning into a ruthlessly efficient, emotionally sharp filmmaker.",
+          "Famous for shooting only a couple of takes per scene and finishing productions ahead of schedule and under budget, Eastwood earned a reputation actors adore—giving performers room to breathe instead of micromanaging every glance.",
+        ],
+      },
+      {
+        heading: "Why People Are Still Debating His Career",
+        paragraphs: [
+          "A filmography stretching past 70 years inevitably includes unforgettable highs right alongside uneven detours. Critics still argue over the politics of Dirty Harry and American Sniper, while younger viewers rediscover how quiet, brooding, and unexpectedly funny his classic Westerns actually feel compared to modern CGI blockbusters.",
+        ],
+      },
+    ],
+    pros: [
+      "Invented two enduring pop-culture archetypes: the Man with No Name and Dirty Harry.",
+      "Won Best Picture and Best Director twice each—for Unforgiven and Million Dollar Baby.",
+      "Famously compassionate, low-drama directorial sets that unlock Oscar-winning performances.",
+      "Built a remarkably diverse directing range spanning Westerns, war dramas, crime thrillers, and jazz biopics.",
+    ],
+    cons: [
+      "Uneven late-career releases like Cry Macho and The 15:17 to Paris drew muted reviews.",
+      "Polarizing public moments—most memorably the 2012 empty-chair convention speech—divided fans.",
+      "Early '70s cop-thriller politics and portrayals occasionally feel dated to modern audiences.",
+      "His fast one-take directing style sometimes left rushed scripts unpolished.",
+    ],
+    voices: [
+      {
+        role: "Film Historians & Critics",
+        take: "Few actor-directors ever matched his twin peaks—transforming the genre that made him famous with Unforgiven and delivering empathetic dramas like Letters from Iwo Jima.",
+      },
+      {
+        role: "Longtime Fans",
+        take: "The squint, the gravel voice, the economy of words—whether it's The Good, the Bad and the Ugly or Gran Torino, he owns every frame without trying too hard.",
+      },
+      {
+        role: "Modern Viewers",
+        take: "Surprised how lean, tense, and human his best directed films feel compared to bloated 3-hour modern releases—even if a few older films carry dated tropes.",
+      },
+      {
+        role: "Co-Stars & Crew",
+        take: "Widely praised for calm sets, wrapping early, trusting actors' instincts, and zero screaming—just 'Action' and 'Stop.'",
+      },
+    ],
+    conclusion:
+      "Love every chapter or not, Clint Eastwood's mark on global cinema is virtually untouchable. He redefined cool on screen in the 1960s, reinvented action in the '70s, and then quietly proved himself a master storyteller behind the camera for the next three decades. If you only watch three, start with Unforgiven, The Good, the Bad and the Ugly, and Million Dollar Baby.",
+    faqs: [
+      {
+        question: "What is widely considered Clint Eastwood's #1 movie?",
+        answer: "Among both critics and filmmakers, Unforgiven (1992) usually takes #1, closely followed by The Good, the Bad and the Ugly (1966).",
+      },
+      {
+        question: "How many Oscars has Clint Eastwood won?",
+        answer: "He has won 4 competitive Academy Awards—Best Picture and Best Director for both Unforgiven (1992) and Million Dollar Baby (2004).",
+      },
+    ],
+    tags: ["Clint Eastwood", "Movies", "Ranked", "Hollywood", "Entertainment"],
+  },
+  {
     slug: "iphone-16-pro-deep-dive-review",
     title: "iPhone 16 Pro Deep-Dive Review: Worth the Upgrade After Real-World Use?",
     subtitle:
@@ -962,153 +1109,6 @@ export const EVERGREEN_POSTS: BlogPost[] = [
       },
     ],
     tags: ["Lifestyle", "Desk Setup", "Ergonomics", "Wellness"],
-  },
-  {
-    slug: "clint-eastwood-best-movies-moments-legacy",
-    title: "Clint Eastwood: Best Movies Ranked, Iconic Moments, Tougher Chapters & Legacy",
-    subtitle:
-      "Seven decades of Hollywood grit—from Spaghetti Western icons and Best Picture Oscars to polarizing detours and what fans still debate.",
-    excerpt:
-      "Why is Clint Eastwood still talked about every time cinema comes up? Here's his ranked best movies, career highs, rougher moments, and cultural legacy.",
-    category: "entertainment",
-    isProduct: false,
-    author: "UtilityHub Editorial Desk",
-    publishedAt: "December 30, 2026",
-    readMinutes: 6,
-    sourceType: "evergreen",
-    overallScore: 9.3,
-    verdictTag: "Hollywood Icon",
-    verdictLabel: "Legacy & Cultural Verdict",
-    compareLeftTitle: "Best Moments & Iconic Highlights",
-    compareRightTitle: "Tougher Chapters & Criticism",
-    highlightsTitle: "Clint Eastwood's Best Movies (Ranked)",
-    voicesTitle: "What Film Critics & Fans Are Saying",
-    keyTakeaways: [
-      "Rarely in Hollywood has one person dominated both sides of the camera—iconic leading man and four-time Oscar winner.",
-      "Unforgiven (1992) and Million Dollar Baby (2004) cement his reputation as one of America's sharpest minimalist directors.",
-      "Late-career misses and polarizing public moments keep debates lively, yet few filmographies cast a shadow this wide.",
-    ],
-    specs: [
-      { label: "Active Since", value: "1955 – Present (70+ years in cinema)" },
-      { label: "Academy Awards", value: "4 Oscars (2× Best Director, 2× Best Picture)" },
-      { label: "Signature Roles", value: "Man with No Name · Dirty Harry · William Munny" },
-      { label: "Directing Style", value: "One-take speed, natural light, restrained emotion" },
-    ],
-    ratings: [
-      { label: "Cultural Influence", score: 9.8 },
-      { label: "Directing Craft", score: 9.4 },
-      { label: "Iconic Screen Presence", score: 9.7 },
-      { label: "Consistency Across 7 Decades", score: 8.4 },
-    ],
-    highlights: [
-      {
-        rank: 1,
-        title: "Unforgiven (1992)",
-        badge: "4 Oscars · Masterpiece",
-        detail:
-          "Deconstructs the Western myth Eastwood himself helped create. Bleak, poetic, and arguably the greatest film of his entire career—actor and director operating at peak power.",
-      },
-      {
-        rank: 2,
-        title: "The Good, the Bad and the Ugly (1966)",
-        badge: "Iconic Western",
-        detail:
-          "Sergio Leone's widescreen epic plus Ennio Morricone's score turned the silent poncho-wearing drifter into one of cinema's most recognizable silhouettes.",
-      },
-      {
-        rank: 3,
-        title: "Million Dollar Baby (2004)",
-        badge: "Best Picture Winner",
-        detail:
-          "Starts like a classic underdog boxing drama and shifts into an unforgettable, devastating character study anchored by Hilary Swank and Morgan Freeman.",
-      },
-      {
-        rank: 4,
-        title: "Mystic River (2003)",
-        badge: "Dark Drama",
-        detail:
-          "A gripping Boston tragedy showing Eastwood's restraint behind the camera—letting powerhouse performances carry raw grief and moral weight.",
-      },
-      {
-        rank: 5,
-        title: "Gran Torino (2008)",
-        badge: "Fan Favorite",
-        detail:
-          "One of his final great starring turns, balancing gruff humor with surprising vulnerability and a memorable redemption arc.",
-      },
-      {
-        rank: 6,
-        title: "Dirty Harry (1971)",
-        badge: "Pop-Culture Classic",
-        detail:
-          "Defined the gritty '70s cop thriller and gave cinema one of its most quoted lines—still sparking debates about vigilante heroism.",
-      },
-      {
-        rank: 7,
-        title: "Letters from Iwo Jima (2006)",
-        badge: "Critics' Pick",
-        detail:
-          "Paired with Flags of Our Fathers, this compassionate Japanese-language war drama stunned critics with its empathy and visual restraint.",
-      },
-    ],
-    sections: [
-      {
-        heading: "From TV Cowboy to One of Cinema's Greatest Directors",
-        paragraphs: [
-          "Most movie stars fade once the action roles slow down. Clint Eastwood pulled off the rarest second act in Hollywood: taking everything he learned on Sergio Leone and Don Siegel sets and turning into a ruthlessly efficient, emotionally sharp filmmaker.",
-          "Famous for shooting only a couple of takes per scene and finishing productions ahead of schedule and under budget, Eastwood earned a reputation actors adore—giving performers room to breathe instead of micromanaging every glance.",
-        ],
-      },
-      {
-        heading: "Why People Are Still Debating His Career",
-        paragraphs: [
-          "A filmography stretching past 70 years inevitably includes unforgettable highs right alongside uneven detours. Critics still argue over the politics of Dirty Harry and American Sniper, while younger viewers rediscover how quiet, brooding, and unexpectedly funny his classic Westerns actually feel compared to modern CGI blockbusters.",
-        ],
-      },
-    ],
-    pros: [
-      "Invented two enduring pop-culture archetypes: the Man with No Name and Dirty Harry.",
-      "Won Best Picture and Best Director twice each—for Unforgiven and Million Dollar Baby.",
-      "Famously compassionate, low-drama directorial sets that unlock Oscar-winning performances.",
-      "Built a remarkably diverse directing range spanning Westerns, war dramas, crime thrillers, and jazz biopics.",
-    ],
-    cons: [
-      "Uneven late-career releases like Cry Macho and The 15:17 to Paris drew muted reviews.",
-      "Polarizing public moments—most memorably the 2012 empty-chair convention speech—divided fans.",
-      "Early '70s cop-thriller politics and portrayals occasionally feel dated to modern audiences.",
-      "His fast one-take directing style sometimes left rushed scripts unpolished.",
-    ],
-    voices: [
-      {
-        role: "Film Historians & Critics",
-        take: "Few actor-directors ever matched his twin peaks—transforming the genre that made him famous with Unforgiven and delivering empathetic dramas like Letters from Iwo Jima.",
-      },
-      {
-        role: "Longtime Fans",
-        take: "The squint, the gravel voice, the economy of words—whether it's The Good, the Bad and the Ugly or Gran Torino, he owns every frame without trying too hard.",
-      },
-      {
-        role: "Modern Viewers",
-        take: "Surprised how lean, tense, and human his best directed films feel compared to bloated 3-hour modern releases—even if a few older films carry dated tropes.",
-      },
-      {
-        role: "Co-Stars & Crew",
-        take: "Widely praised for calm sets, wrapping early, trusting actors' instincts, and zero screaming—just 'Action' and 'Stop.'",
-      },
-    ],
-    conclusion:
-      "Love every chapter or not, Clint Eastwood's mark on global cinema is virtually untouchable. He redefined cool on screen in the 1960s, reinvented action in the '70s, and then quietly proved himself a master storyteller behind the camera for the next three decades. If you only watch three, start with Unforgiven, The Good, the Bad and the Ugly, and Million Dollar Baby.",
-    faqs: [
-      {
-        question: "What is widely considered Clint Eastwood's #1 movie?",
-        answer: "Among both critics and filmmakers, Unforgiven (1992) usually takes #1, closely followed by The Good, the Bad and the Ugly (1966).",
-      },
-      {
-        question: "How many Oscars has Clint Eastwood won?",
-        answer: "He has won 4 competitive Academy Awards—Best Picture and Best Director for both Unforgiven (1992) and Million Dollar Baby (2004).",
-      },
-    ],
-    tags: ["Clint Eastwood", "Movies", "Ranked", "Hollywood", "Entertainment"],
   },
 ];
 
