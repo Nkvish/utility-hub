@@ -224,6 +224,8 @@ export function BlogHubClient({
               ["country", "🌍 Country Insights"],
               ["knowledge", "🧠 Knowledge"],
               ["finance", "💰 Finance"],
+              ["politics", "🏛 Politics"],
+              ["business", "💼 Business"],
               ["lifestyle", "🌿 Lifestyle"],
               ["sports", "🏆 Sports"],
               ["entertainment", "🎬 Entertainment"],

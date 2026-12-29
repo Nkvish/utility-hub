@@ -5,11 +5,28 @@ export type BlogCategory =
   | "country"
   | "knowledge"
   | "finance"
+  | "politics"
+  | "business"
   | "lifestyle"
   | "news"
   | "sports"
   | "entertainment"
   | "guide";
+
+export type EntityField =
+  | "actor"
+  | "musician"
+  | "athlete"
+  | "politician"
+  | "business"
+  | "product"
+  | "travel"
+  | "country"
+  | "finance"
+  | "knowledge"
+  | "tech"
+  | "lifestyle"
+  | "news";
 
 export interface TrendNewsItem {
   title: string;
@@ -27,6 +44,7 @@ export interface TrendItem {
   picture?: string;
   pictureSource?: string;
   category: BlogCategory;
+  entityField?: EntityField;
   isProduct: boolean;
   geo: string;
   news: TrendNewsItem[];
@@ -128,6 +146,20 @@ export const GENRE_EDITORIAL_LABELS: Record<BlogCategory, GenreEditorialLabels> 
     highlights: "Key Drivers & Options Ranked",
     voices: "What Analysts & Investors Are Saying",
   },
+  politics: {
+    left: "Key Achievements & Supporter View",
+    right: "Controversies & Critic View",
+    verdict: "Balanced Public Impact",
+    highlights: "Major Policies, Decisions & Turning Points",
+    voices: "What Supporters, Critics & Analysts Say",
+  },
+  business: {
+    left: "Breakthrough Wins & Strategy",
+    right: "Setbacks & Criticism",
+    verdict: "Business Impact & Outlook",
+    highlights: "Major Deals, Companies & Milestones",
+    voices: "What Investors & Industry Analysts Say",
+  },
   knowledge: {
     left: "Confirmed Facts & Insights",
     right: "Common Myths & Open Questions",
@@ -164,6 +196,7 @@ export interface BlogPost {
   subtitle: string;
   excerpt: string;
   category: BlogCategory;
+  entityField?: EntityField;
   isProduct: boolean;
   author: string;
   publishedAt: string;

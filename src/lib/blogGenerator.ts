@@ -364,38 +364,23 @@ export function buildCustomTopicTrend(topic: string, geo = "US"): TrendItem {
  * Falls back silently to the built-in structured editorial synthesizer if unavailable.
  */
 function buildGenrePromptInstructions(trend: TrendItem): string {
-  switch (trend.category) {
-    case "entertainment":
-      return `This is an ENTERTAINMENT / CELEBRITY / ACTOR / MOVIE topic. Write like a passionate, knowledgeable film & pop-culture journalist — DO NOT write generic "pros and cons"!
-Include:
-- Best/most iconic career moments & highlights in "pros" (label "compareLeftTitle": "Best Moments & Iconic Highlights")
-- Tougher chapters, controversies, or weaker works in "cons" (label "compareRightTitle": "Tougher Chapters & Criticism")
-- Ranked list of their TOP 5 BEST MOVIES / SONGS / MOMENTS in "highlights" with {rank, title, detail, badge} (label "highlightsTitle": "Top Ranked Movies / Iconic Moments")
-- Real-feeling distinct viewpoints in "voices" (e.g., Critics, Longtime Fans, Modern Audiences)
-- "verdictLabel": "Legacy & Cultural Verdict"`;
-    case "sports":
-      return `This is a SPORTS topic. Write like a sharp sports columnist — NOT generic pros/cons.
-Include:
-- "compareLeftTitle": "Game-Changing Highlights" ("pros")
-- "compareRightTitle": "Mistakes & Weak Spots" ("cons")
-- Ranked list of standout performers / key turning points in "highlights"
-- Fan vs Analyst viewpoints in "voices"
-- "verdictLabel": "Post-Match Takeaway"`;
-    case "product":
-      return `This is a PRODUCT / TECH REVIEW topic. Write a deep-dive buyer's guide with honest Specs, Ratings (1-10), Pros & Cons, Alternatives, Who Should Buy/Skip, Expert vs Buyer voices, and clear Verdict.`;
-    case "travel":
-      return `This is a TRAVEL topic. Write like an experienced traveler: include "What Travelers Love" ("pros"), "Heads-Up & Downsides" ("cons"), Top 5 Ranked Must-See Spots ("highlights"), Traveler vs Local tips ("voices"), and "Should You Go?" verdict.`;
-    case "country":
-      return `This is a COUNTRY INSIGHT topic. Cover culture, economy, cost of living, safety, innovation, "Standout Strengths" ("pros"), "Real Challenges" ("cons"), Top Regions/Facts ("highlights"), Resident vs Analyst voices ("voices"), and "Big-Picture Outlook".`;
-    case "finance":
-      return `This is a FINANCE topic. Write calmly and objectively with "Potential Upsides" ("pros"), "Risks to Watch" ("cons"), Key Factors Ranked ("highlights"), Analyst vs Retail Investor voices ("voices"), and a balanced takeaway.`;
-    case "knowledge":
-      return `This is a KNOWLEDGE / SCIENCE explainer. Write clearly in plain English with "Confirmed Facts & Insights" ("pros"), "Common Myths & Open Questions" ("cons"), Core Concepts Ranked ("highlights"), Researcher vs Educator voices ("voices").`;
-    case "tech":
-      return `This is a TECH / AI topic. Cover real-world impact with "What Excites Experts" ("pros"), "Concerns & Risks" ("cons"), Key Milestones/Takeaways ("highlights"), Developer vs Industry Analyst voices ("voices").`;
-    default:
-      return `This is a NEWS / HOT TOPIC article. DO NOT use "Pros & Cons" labels! Use "Confirmed Facts & Key Points" ("compareLeftTitle") and "Open Questions & Caveats" ("compareRightTitle"), a ranked Story Breakdown ("highlights"), "What People & Experts Are Saying" ("voices"), and "Bottom Line" ("verdictLabel").`;
-  }
+  return `STEP 1 — IDENTIFY THE SUBJECT'S REAL FIELD FIRST before writing a single word:
+- If "${trend.title}" is an ACTOR / DIRECTOR / FILMMAKER → set "entityField":"actor", "category":"entertainment", "compareLeftTitle":"Best Moments & Iconic Highlights", "compareRightTitle":"Tougher Chapters & Criticism", "highlightsTitle":"Best Movies & Standout Performances (Ranked)", include 5 REAL notable movies/performances in "highlights", "voicesTitle":"What Critics & Movie Fans Are Saying", "verdictLabel":"Legacy & Cultural Verdict".
+- If "${trend.title}" is a MUSICIAN / SINGER / BAND → set "entityField":"musician", "category":"entertainment", "compareLeftTitle":"Biggest Hits & Iconic Eras", "compareRightTitle":"Criticism & Tougher Eras", "highlightsTitle":"Best Songs & Albums (Ranked)", include 5 REAL top songs/albums in "highlights", "voicesTitle":"What Music Critics & Fans Are Saying", "verdictLabel":"Musical Legacy".
+- If "${trend.title}" is an ATHLETE / PLAYER / COACH / TEAM → set "entityField":"athlete", "category":"sports", "compareLeftTitle":"Career Highs & Greatest Moments", "compareRightTitle":"Setbacks, Injuries & Criticism", "highlightsTitle":"Key Titles, Stats & Clutch Moments (Ranked)", include 5 REAL highlights/stats in "highlights" (NEVER movies!), "voicesTitle":"What Sports Analysts & Fans Are Saying", "verdictLabel":"Career Standing & Outlook".
+- If "${trend.title}" is a POLITICIAN / WORLD LEADER / GOVERNMENT FIGURE → set "entityField":"politician", "category":"politics", "compareLeftTitle":"Key Achievements & Supporter View", "compareRightTitle":"Controversies & Critic View", "highlightsTitle":"Major Policies, Decisions & Turning Points", include 5 REAL policy milestones in "highlights" (NEVER movies, NEVER generic pros/cons!), "voicesTitle":"What Supporters, Critics & Policy Analysts Say", "verdictLabel":"Balanced Public Impact".
+- If "${trend.title}" is a CEO / FOUNDER / BUSINESS LEADER → set "entityField":"business", "category":"business", "compareLeftTitle":"Breakthrough Wins & Strategy", "compareRightTitle":"Setbacks & Controversies", "highlightsTitle":"Major Companies, Deals & Milestones", "voicesTitle":"What Investors & Industry Analysts Say", "verdictLabel":"Business Impact & Outlook".
+- If "${trend.title}" is a TECH PRODUCT / PHONE / CAR / GADGET / SOFTWARE → set "entityField":"product", "category":"product", "compareLeftTitle":"Pros (What We Like)", "compareRightTitle":"Cons (Trade-Offs)", "highlightsTitle":"Key Specs & Closest Alternatives Ranked", "voicesTitle":"What Reviewers & Real Buyers Say", "verdictLabel":"Final Buying Verdict".
+- If "${trend.title}" is a TRAVEL DESTINATION → set "entityField":"travel", "category":"travel", "compareLeftTitle":"What Travelers Love", "compareRightTitle":"Heads-Up & Downsides", "highlightsTitle":"Top Must-See Spots (Ranked)", "voicesTitle":"What Travelers & Locals Say", "verdictLabel":"Should You Go?".
+- If "${trend.title}" is a COUNTRY / CITY / ECONOMY → set "entityField":"country", "category":"country", "compareLeftTitle":"Standout Strengths", "compareRightTitle":"Real Challenges", "highlightsTitle":"Key Regions, Culture & Economic Highlights", "voicesTitle":"What Residents & Analysts Say", "verdictLabel":"Big-Picture Outlook".
+- If "${trend.title}" is FINANCE / MARKET / INVESTING → set "entityField":"finance", "category":"finance", "compareLeftTitle":"Potential Upsides", "compareRightTitle":"Risks to Watch", "highlightsTitle":"Key Drivers & Options Ranked", "voicesTitle":"What Economists & Investors Say", "verdictLabel":"Balanced Money Takeaway".
+- If "${trend.title}" is SCIENCE / HISTORY / KNOWLEDGE → set "entityField":"knowledge", "category":"knowledge", "compareLeftTitle":"Confirmed Facts & Insights", "compareRightTitle":"Common Myths & Open Questions", "highlightsTitle":"Core Concepts Broken Down", "voicesTitle":"What Researchers & Educators Say", "verdictLabel":"What to Remember".
+- Otherwise (breaking news / general event) → set "entityField":"news", "category":"news", "compareLeftTitle":"Confirmed Facts & Key Points", "compareRightTitle":"Open Questions & Caveats", "highlightsTitle":"Story Breakdown at a Glance", "voicesTitle":"What People & Experts Are Saying", "verdictLabel":"Bottom Line".
+
+CRITICAL RULES:
+- Match ALL facts, highlights, and sections strictly to the subject's REAL profession/field. NEVER put movies for politicians, athletes, or CEOs!
+- Write naturally like a knowledgeable human journalist — no robotic filler phrases.
+- Include realistic, distinct perspectives in "voices".`;
 }
 
 export async function maybePolishWithGemini(
@@ -412,7 +397,7 @@ ${genreInstructions}
 Context headlines: ${trend.news.map((n) => `${n.source}: ${n.title}`).join(" | ") || "none"}
 Search volume: ${trend.traffic} (${trend.geo}).
 Return ONLY valid JSON matching:
-{"title":string,"subtitle":string,"excerpt":string,"compareLeftTitle":string,"compareRightTitle":string,"highlightsTitle":string,"highlights":[{"rank":number,"title":string,"detail":string,"badge":string}],"voicesTitle":string,"voices":[{"role":string,"take":string}],"verdictLabel":string,"keyTakeaways":string[],"sections":[{"heading":string,"paragraphs":string[],"bullets"?:string[]}],"pros":string[],"cons":string[],"conclusion":string,"faqs":[{"question":string,"answer":string}]}`;
+{"title":string,"subtitle":string,"excerpt":string,"category":"product"|"tech"|"travel"|"country"|"knowledge"|"finance"|"politics"|"business"|"lifestyle"|"news"|"sports"|"entertainment","entityField":"actor"|"musician"|"athlete"|"politician"|"business"|"product"|"travel"|"country"|"finance"|"knowledge"|"tech"|"lifestyle"|"news","compareLeftTitle":string,"compareRightTitle":string,"highlightsTitle":string,"highlights":[{"rank":number,"title":string,"detail":string,"badge":string}],"voicesTitle":string,"voices":[{"role":string,"take":string}],"verdictLabel":string,"keyTakeaways":string[],"sections":[{"heading":string,"paragraphs":string[],"bullets"?:string[]}],"pros":string[],"cons":string[],"conclusion":string,"faqs":[{"question":string,"answer":string}]}`;
 
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -439,6 +424,9 @@ Return ONLY valid JSON matching:
       title: parsed.title,
       subtitle: parsed.subtitle || fallback.subtitle,
       excerpt: parsed.excerpt || fallback.excerpt,
+      category: parsed.category || fallback.category,
+      entityField: parsed.entityField || fallback.entityField,
+      isProduct: (parsed.category || fallback.category) === "product",
       compareLeftTitle: parsed.compareLeftTitle || fallback.compareLeftTitle,
       compareRightTitle: parsed.compareRightTitle || fallback.compareRightTitle,
       highlightsTitle: parsed.highlightsTitle || fallback.highlightsTitle,

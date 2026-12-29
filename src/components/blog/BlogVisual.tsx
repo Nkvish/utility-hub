@@ -55,6 +55,20 @@ const CATEGORY_THEME: Record<
     label: "Finance & Money",
     emoji: "💰",
   },
+  politics: {
+    grad: "from-slate-800 via-blue-900 to-indigo-950",
+    accent: "#93c5fd",
+    badge: "bg-blue-400/95 text-slate-950",
+    label: "Politics & Policy",
+    emoji: "🏛️",
+  },
+  business: {
+    grad: "from-amber-700 via-slate-800 to-cyan-900",
+    accent: "#fcd34d",
+    badge: "bg-amber-400/95 text-slate-950",
+    label: "Business & Leaders",
+    emoji: "💼",
+  },
   lifestyle: {
     grad: "from-rose-500 via-orange-500 to-amber-600",
     accent: "#fed7aa",

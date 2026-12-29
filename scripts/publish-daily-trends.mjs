@@ -62,23 +62,43 @@ function getTag(xml, tag) {
   return m ? decodeEntities(m[1]) : "";
 }
 
-const PRODUCT_KW = [
+const STRONG_PRODUCT_KW = [
   "iphone", "samsung", "galaxy", "pixel", "oneplus", "xiaomi", "macbook",
-  "ipad", "airpods", "watch", "laptop", "nvidia", "rtx", "amd", "ryzen",
-  "intel", "gpu", "camera", "sony", "canon", "dji", "drone", "headphone",
-  "earbud", "speaker", "oled", "monitor", "ps5", "playstation", "xbox",
-  "switch", "nintendo", "tesla", "suv", "review", "launch", "price", "specs",
-  "smartphone", "tablet", "sneaker", "nike", "adidas", "chatgpt", "gemini",
-  "claude", "pro", "ultra",
+  "ipad", "airpods", "smartwatch", "laptop", "desktop", "nvidia", "rtx",
+  "amd", "ryzen", "intel", "gpu", "camera", "sony", "canon", "dji", "drone",
+  "headphone", "headphones", "earbud", "earbuds", "speaker", "oled", "monitor",
+  "ps5", "playstation", "xbox", "nintendo switch", "steam deck", "smartphone",
+  "tablet", "router", "keyboard", "sneaker", "tata safari", "electric car",
+  "suv", "model y", "model 3", "cybertruck",
 ];
-const TECH_KW = ["ai", "openai", "google", "apple", "microsoft", "meta", "amazon", "chip", "software", "ios", "android", "windows", "app", "tech", "robot", "spacex"];
+const POLITICS_KW = [
+  "president", "prime minister", "senator", "congress", "parliament",
+  "election", "vote", "minister", "governor", "mayor", "white house",
+  "trump", "biden", "modi", "macron", "starmer", "policy", "treaty",
+  "government", "tariff", "sanction", "diplomat", "political", "campaign",
+];
+const BUSINESS_KW = [
+  "ceo", "founder", "billionaire", "acquisition", "merger", "ipo", "startup",
+  "valuation", "revenue", "earnings", "elon musk", "spacex", "bezos",
+  "zuckerberg", "jensen huang", "tim cook", "satya nadella",
+];
+const MUSIC_KW = [
+  "singer", "musician", "album", "song", "concert", "tour", "band", "rapper",
+  "grammy", "billboard", "spotify", "music", "composer", "guitarist",
+];
+const ACTOR_KW = [
+  "actor", "actress", "movie", "film", "director", "hollywood", "oscar",
+  "box office", "trailer", "netflix", "disney", "cinema", "cast", "celebrity",
+  "legend", "series", "season", "episode",
+];
+const TECH_KW = ["ai", "openai", "google", "apple", "microsoft", "meta", "amazon", "chip", "software", "ios", "android", "windows", "app", "tech", "robot"];
 const TRAVEL_KW = ["travel", "flight", "airline", "visa", "hotel", "resort", "tourism", "destination", "vacation", "trip", "airport", "passport", "bali", "dubai", "tokyo", "paris"];
 const COUNTRY_KW = ["country", "economy", "gdp", "culture", "population", "singapore", "japan", "india", "germany", "canada", "australia", "brazil", "mexico", "uae", "korea"];
 const KNOWLEDGE_KW = ["explained", "how to", "science", "physics", "history", "research", "study", "brain", "sleep", "space", "nasa", "quantum"];
-const FINANCE_KW = ["stock", "market", "inflation", "interest rate", "crypto", "bitcoin", "gold", "silver", "tax", "invest", "sip", "bank", "fed ", "rbi "];
+const FINANCE_KW = ["stock", "market", "inflation", "interest rate", "crypto", "bitcoin", "gold", "silver", "tax", "invest", "sip", "bank", "fed", "rbi"];
 const LIFESTYLE_KW = ["health", "fitness", "diet", "workout", "yoga", "wellness", "minimalist", "recipe", "coffee", "skincare"];
-const SPORTS_KW = ["vs", "match", "score", "nfl", "nba", "mlb", "nhl", "fifa", "uefa", "ipl", "cricket", "football", "soccer", "tennis", "f1", "ufc", "championship"];
-const ENT_KW = ["movie", "film", "trailer", "netflix", "disney", "album", "song", "concert", "music", "actor", "actress", "singer", "show", "season", "dies", "band"];
+const SPORTS_KW = ["vs", "match", "score", "nfl", "nba", "mlb", "nhl", "fifa", "uefa", "ipl", "cricket", "football", "soccer", "basketball", "tennis", "f1", "ufc", "championship"];
+const ENT_KW = ["dies", "tribute", "memoir", "red carpet", "premiere", "show"];
 
 function hasWord(text, kw) {
   const escaped = kw.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -86,16 +106,20 @@ function hasWord(text, kw) {
 }
 
 function classify(text) {
-  if (SPORTS_KW.some((k) => hasWord(text, k))) return { category: "sports", isProduct: false };
-  if (PRODUCT_KW.some((k) => hasWord(text, k))) return { category: "product", isProduct: true };
-  if (TECH_KW.some((k) => hasWord(text, k))) return { category: "tech", isProduct: false };
-  if (TRAVEL_KW.some((k) => hasWord(text, k))) return { category: "travel", isProduct: false };
-  if (FINANCE_KW.some((k) => hasWord(text, k))) return { category: "finance", isProduct: false };
-  if (KNOWLEDGE_KW.some((k) => hasWord(text, k))) return { category: "knowledge", isProduct: false };
-  if (COUNTRY_KW.some((k) => hasWord(text, k))) return { category: "country", isProduct: false };
-  if (LIFESTYLE_KW.some((k) => hasWord(text, k))) return { category: "lifestyle", isProduct: false };
-  if (ENT_KW.some((k) => hasWord(text, k))) return { category: "entertainment", isProduct: false };
-  return { category: "news", isProduct: false };
+  if (POLITICS_KW.some((k) => hasWord(text, k))) return { category: "politics", entityField: "politician", isProduct: false };
+  if (SPORTS_KW.some((k) => hasWord(text, k))) return { category: "sports", entityField: "athlete", isProduct: false };
+  if (MUSIC_KW.some((k) => hasWord(text, k))) return { category: "entertainment", entityField: "musician", isProduct: false };
+  if (ACTOR_KW.some((k) => hasWord(text, k))) return { category: "entertainment", entityField: "actor", isProduct: false };
+  if (BUSINESS_KW.some((k) => hasWord(text, k))) return { category: "business", entityField: "business", isProduct: false };
+  if (STRONG_PRODUCT_KW.some((k) => hasWord(text, k))) return { category: "product", entityField: "product", isProduct: true };
+  if (TECH_KW.some((k) => hasWord(text, k))) return { category: "tech", entityField: "tech", isProduct: false };
+  if (TRAVEL_KW.some((k) => hasWord(text, k))) return { category: "travel", entityField: "travel", isProduct: false };
+  if (FINANCE_KW.some((k) => hasWord(text, k))) return { category: "finance", entityField: "finance", isProduct: false };
+  if (KNOWLEDGE_KW.some((k) => hasWord(text, k))) return { category: "knowledge", entityField: "knowledge", isProduct: false };
+  if (COUNTRY_KW.some((k) => hasWord(text, k))) return { category: "country", entityField: "country", isProduct: false };
+  if (LIFESTYLE_KW.some((k) => hasWord(text, k))) return { category: "lifestyle", entityField: "lifestyle", isProduct: false };
+  if (ENT_KW.some((k) => hasWord(text, k))) return { category: "entertainment", entityField: "actor", isProduct: false };
+  return { category: "news", entityField: "news", isProduct: false };
 }
 
 function parseRss(xml, geo) {
@@ -118,8 +142,9 @@ function parseRss(xml, geo) {
         picture: getTag(nb, "ht:news_item_picture") || undefined,
       }))
       .filter((n) => n.title && n.url);
-    const { category, isProduct } = classify(
-      `${title} ${news.map((n) => n.title).join(" ")}`
+    // Classify strictly from trend title + primary headline so unrelated secondary RSS links never hijack the category
+    const { category, entityField, isProduct } = classify(
+      `${title} ${news[0]?.title ?? ""}`
     );
     items.push({
       slug: `${slugify(title)}-${new Date().toISOString().slice(0, 10)}`,
@@ -130,6 +155,7 @@ function parseRss(xml, geo) {
       picture: picture || news[0]?.picture,
       pictureSource: pictureSource || news[0]?.source,
       category,
+      entityField,
       isProduct,
       geo,
       news,
@@ -240,11 +266,35 @@ function buildPost(trend) {
   }
 
   const genreMeta = {
+    politics: {
+      left: "Key Achievements & Supporter View",
+      right: "Controversies & Critic View",
+      verdict: "Balanced Public Impact",
+      voices: "What Supporters, Critics & Policy Analysts Say",
+    },
+    business: {
+      left: "Breakthrough Wins & Strategy",
+      right: "Setbacks & Criticism",
+      verdict: "Business Impact & Outlook",
+      voices: "What Investors & Industry Analysts Say",
+    },
     entertainment: {
-      left: "Best Moments & Iconic Highlights",
-      right: "Tougher Chapters & Criticism",
-      verdict: "Legacy & Cultural Verdict",
-      voices: "What Fans & Critics Are Saying",
+      left:
+        trend.entityField === "musician"
+          ? "Biggest Hits & Iconic Eras"
+          : "Best Moments & Iconic Highlights",
+      right:
+        trend.entityField === "musician"
+          ? "Criticism & Tougher Eras"
+          : "Tougher Chapters & Criticism",
+      verdict:
+        trend.entityField === "musician"
+          ? "Musical Legacy"
+          : "Legacy & Cultural Verdict",
+      voices:
+        trend.entityField === "musician"
+          ? "What Music Critics & Fans Are Saying"
+          : "What Critics & Fans Are Saying",
     },
     sports: {
       left: "Game-Changing Highlights",
@@ -297,6 +347,7 @@ function buildPost(trend) {
     subtitle: `Clear daily briefing on today's ${trend.traffic} Google Trends surge around ${cleanTitle} (${trend.geo}).`,
     excerpt: `Seeing "${cleanTitle}" trending everywhere? Here's the human summary, major headlines, key reactions, and source links.`,
     category: trend.category,
+    entityField: trend.entityField || "news",
     isProduct: false,
     author: "UtilityHub Editorial Desk",
     publishedAt: dateStr,
@@ -366,38 +417,35 @@ function buildPost(trend) {
   };
 }
 
-function genreGuidance(category) {
-  if (category === "entertainment") {
-    return `ENTERTAINMENT/ACTOR/MOVIE topic: DO NOT use generic pros/cons! Set compareLeftTitle="Best Moments & Iconic Highlights", compareRightTitle="Tougher Chapters & Criticism", highlightsTitle="Best Movies & Iconic Moments (Ranked)" with 5 ranked entries in "highlights", voicesTitle="What Fans & Critics Are Saying" with distinct Fan/Critic quotes in "voices", verdictLabel="Legacy & Cultural Verdict".`;
-  }
-  if (category === "sports") {
-    return `SPORTS topic: DO NOT use generic pros/cons! Set compareLeftTitle="Game-Changing Highlights", compareRightTitle="Mistakes & Weak Spots", highlightsTitle="Standout Performers & Key Turning Points", voicesTitle="What Fans & Analysts Are Saying", verdictLabel="Post-Match Takeaway".`;
-  }
-  if (category === "product") {
-    return `PRODUCT REVIEW topic: Write a deep-dive buyer review with honest Pros, Cons, key specs/alternatives in "highlights", Buyer vs Reviewer takes in "voices", and verdictLabel="Final Buying Verdict".`;
-  }
-  if (category === "travel") {
-    return `TRAVEL topic: Use compareLeftTitle="What Travelers Love", compareRightTitle="Heads-Up & Downsides", highlightsTitle="Top Must-See Spots (Ranked)", voicesTitle="What Travelers & Locals Say", verdictLabel="Should You Go?".`;
-  }
-  if (category === "country") {
-    return `COUNTRY INSIGHT topic: Use compareLeftTitle="Standout Strengths", compareRightTitle="Real Challenges", highlightsTitle="Key Highlights & Regions", voicesTitle="What Residents & Analysts Say", verdictLabel="Big-Picture Outlook".`;
-  }
-  if (category === "finance") {
-    return `FINANCE topic: Use compareLeftTitle="Potential Upsides", compareRightTitle="Risks to Watch", highlightsTitle="Key Factors Ranked", voicesTitle="What Analysts & Investors Say", verdictLabel="Balanced Money Takeaway".`;
-  }
-  return `NEWS/HOT TOPIC: DO NOT use generic pros/cons! Use compareLeftTitle="Confirmed Facts & Key Points", compareRightTitle="Open Questions & Caveats", highlightsTitle="Story Breakdown at a Glance", voicesTitle="What People & Experts Are Saying", verdictLabel="Bottom Line".`;
+function universalFieldPrompt() {
+  return `STEP 1 — IDENTIFY THE SUBJECT'S REAL FIELD FIRST:
+- ACTOR / DIRECTOR / FILMMAKER -> "category":"entertainment", "entityField":"actor", "highlightsTitle":"Best Movies & Standout Performances (Ranked)" (5 real movies), "compareLeftTitle":"Best Moments & Iconic Highlights", "compareRightTitle":"Tougher Chapters & Criticism", "voicesTitle":"What Critics & Movie Fans Are Saying", "verdictLabel":"Legacy & Cultural Verdict".
+- MUSICIAN / SINGER / BAND -> "category":"entertainment", "entityField":"musician", "highlightsTitle":"Best Songs & Albums (Ranked)" (5 real songs/albums), "compareLeftTitle":"Biggest Hits & Iconic Eras", "compareRightTitle":"Criticism & Tougher Eras", "voicesTitle":"What Music Critics & Fans Are Saying", "verdictLabel":"Musical Legacy".
+- ATHLETE / PLAYER / COACH / TEAM -> "category":"sports", "entityField":"athlete", "highlightsTitle":"Key Titles, Stats & Clutch Moments (Ranked)" (NEVER movies!), "compareLeftTitle":"Career Highs & Greatest Moments", "compareRightTitle":"Setbacks, Injuries & Criticism", "voicesTitle":"What Sports Analysts & Fans Are Saying", "verdictLabel":"Career Standing & Outlook".
+- POLITICIAN / WORLD LEADER -> "category":"politics", "entityField":"politician", "highlightsTitle":"Major Policies, Decisions & Turning Points" (NEVER movies, NEVER pros/cons!), "compareLeftTitle":"Key Achievements & Supporter View", "compareRightTitle":"Controversies & Critic View", "voicesTitle":"What Supporters, Critics & Analysts Say", "verdictLabel":"Balanced Public Impact".
+- CEO / FOUNDER / BUSINESS LEADER -> "category":"business", "entityField":"business", "highlightsTitle":"Major Companies, Deals & Milestones", "compareLeftTitle":"Breakthrough Wins & Strategy", "compareRightTitle":"Setbacks & Controversies", "voicesTitle":"What Investors & Industry Analysts Say", "verdictLabel":"Business Impact & Outlook".
+- TECH PRODUCT / CAR / GADGET -> "category":"product", "entityField":"product", "highlightsTitle":"Key Specs & Closest Alternatives Ranked", "compareLeftTitle":"Pros (What We Like)", "compareRightTitle":"Cons (Trade-Offs)", "voicesTitle":"What Reviewers & Real Buyers Say", "verdictLabel":"Final Buying Verdict".
+- TRAVEL DESTINATION -> "category":"travel", "entityField":"travel", "highlightsTitle":"Top Must-See Spots (Ranked)", "compareLeftTitle":"What Travelers Love", "compareRightTitle":"Heads-Up & Downsides", "voicesTitle":"What Travelers & Locals Say", "verdictLabel":"Should You Go?".
+- COUNTRY / ECONOMY -> "category":"country", "entityField":"country", "highlightsTitle":"Key Regions, Culture & Economic Highlights", "compareLeftTitle":"Standout Strengths", "compareRightTitle":"Real Challenges", "voicesTitle":"What Residents & Analysts Say", "verdictLabel":"Big-Picture Outlook".
+- FINANCE / MARKET -> "category":"finance", "entityField":"finance", "highlightsTitle":"Key Drivers & Options Ranked", "compareLeftTitle":"Potential Upsides", "compareRightTitle":"Risks to Watch", "voicesTitle":"What Economists & Investors Say", "verdictLabel":"Balanced Money Takeaway".
+- SCIENCE / KNOWLEDGE -> "category":"knowledge", "entityField":"knowledge", "highlightsTitle":"Core Concepts Broken Down", "compareLeftTitle":"Confirmed Facts & Insights", "compareRightTitle":"Common Myths & Open Questions", "voicesTitle":"What Researchers & Educators Say", "verdictLabel":"What to Remember".
+- GENERAL / BREAKING NEWS -> "category":"news", "entityField":"news", "highlightsTitle":"Story Breakdown at a Glance", "compareLeftTitle":"Confirmed Facts & Key Points", "compareRightTitle":"Open Questions & Caveats", "voicesTitle":"What People & Experts Are Saying", "verdictLabel":"Bottom Line".
+CRITICAL: NEVER invent movies for a politician, athlete, CEO, or news story. Match every highlight, comparison, and perspective strictly to their real field.`;
 }
 
 async function maybePolishWithGemini(trend, fallback) {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return fallback;
+  if (!apiKey) {
+    console.log(`[AI] GEMINI_API_KEY not set; using structured editorial generator for "${trend.slug}".`);
+    return fallback;
+  }
   try {
     const prompt = `Write an engaging, deeply informed, human-sounding blog article JSON about "${trend.title}".
-${genreGuidance(trend.category)}
+${universalFieldPrompt()}
 Headlines: ${trend.news.map((n) => `${n.source}: ${n.title}`).join(" | ") || "none"}
 Traffic: ${trend.traffic} (${trend.geo}).
 Return ONLY valid JSON:
-{"title":string,"subtitle":string,"excerpt":string,"compareLeftTitle":string,"compareRightTitle":string,"highlightsTitle":string,"highlights":[{"rank":number,"title":string,"detail":string,"badge":string}],"voicesTitle":string,"voices":[{"role":string,"take":string}],"verdictLabel":string,"keyTakeaways":string[],"sections":[{"heading":string,"paragraphs":string[],"bullets"?:string[]}],"pros":string[],"cons":string[],"conclusion":string,"faqs":[{"question":string,"answer":string}]}`;
+{"title":string,"subtitle":string,"excerpt":string,"category":"product"|"tech"|"travel"|"country"|"knowledge"|"finance"|"politics"|"business"|"lifestyle"|"news"|"sports"|"entertainment","entityField":"actor"|"musician"|"athlete"|"politician"|"business"|"product"|"travel"|"country"|"finance"|"knowledge"|"tech"|"lifestyle"|"news","compareLeftTitle":string,"compareRightTitle":string,"highlightsTitle":string,"highlights":[{"rank":number,"title":string,"detail":string,"badge":string}],"voicesTitle":string,"voices":[{"role":string,"take":string}],"verdictLabel":string,"keyTakeaways":string[],"sections":[{"heading":string,"paragraphs":string[],"bullets"?:string[]}],"pros":string[],"cons":string[],"conclusion":string,"faqs":[{"question":string,"answer":string}]}`;
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
@@ -409,17 +457,31 @@ Return ONLY valid JSON:
         }),
       }
     );
-    if (!res.ok) return fallback;
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      console.warn(`[AI] Gemini HTTP ${res.status} for "${trend.slug}": ${errText.slice(0, 220)}`);
+      return fallback;
+    }
     const data = await res.json();
     const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!text) return fallback;
+    if (!text) {
+      console.warn(`[AI] Gemini returned empty text for "${trend.slug}".`);
+      return fallback;
+    }
     const parsed = JSON.parse(text);
-    if (!parsed.title || !Array.isArray(parsed.sections) || !parsed.conclusion) return fallback;
+    if (!parsed.title || !Array.isArray(parsed.sections) || !parsed.conclusion) {
+      console.warn(`[AI] Gemini JSON missing required fields for "${trend.slug}".`);
+      return fallback;
+    }
+    console.log(`[AI] Enhanced "${trend.slug}" as [${parsed.category || fallback.category}/${parsed.entityField || fallback.entityField}] via Gemini.`);
     return {
       ...fallback,
       title: parsed.title,
       subtitle: parsed.subtitle || fallback.subtitle,
       excerpt: parsed.excerpt || fallback.excerpt,
+      category: parsed.category || fallback.category,
+      entityField: parsed.entityField || fallback.entityField,
+      isProduct: (parsed.category || fallback.category) === "product",
       compareLeftTitle: parsed.compareLeftTitle || fallback.compareLeftTitle,
       compareRightTitle: parsed.compareRightTitle || fallback.compareRightTitle,
       highlightsTitle: parsed.highlightsTitle || fallback.highlightsTitle,
@@ -435,7 +497,8 @@ Return ONLY valid JSON:
       faqs: parsed.faqs?.length ? parsed.faqs : fallback.faqs,
       sourceType: "rss-ai",
     };
-  } catch {
+  } catch (err) {
+    console.warn(`[AI] Gemini error for "${trend.slug}":`, err?.message || err);
     return fallback;
   }
 }

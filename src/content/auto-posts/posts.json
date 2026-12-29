@@ -1,11 +1,11 @@
 [
   {
     "slug": "francesca-eastwood-2026-12-29",
-    "title": "Francesca Eastwood — Deep-Dive Review, Pros, Cons & Verdict",
+    "title": "Francesca Eastwood & Clint Eastwood: Family Tributes, Legacy & Why People Are Talking",
     "subtitle": "Honest breakdown of why Francesca Eastwood is trending (2000+ searches in US)—features, trade-offs, and buying advice.",
     "excerpt": "Everyone is searching Francesca Eastwood today. Read our structured deep dive with specs checklist, rating breakdown, pros, cons, and final verdict.",
-    "category": "product",
-    "isProduct": true,
+    "category": "entertainment",
+    "isProduct": false,
     "author": "UtilityHub Editorial Desk",
     "publishedAt": "December 29, 2026",
     "readMinutes": 5,
@@ -15,7 +15,7 @@
     "pictureSource": "Yahoo",
     "sourceType": "rss-live",
     "overallScore": 8.4,
-    "verdictTag": "Trending Product Watch",
+    "verdictTag": "Hollywood Legacy",
     "keyTakeaways": [
       "Francesca Eastwood hit 2000+ searches in US today.",
       "'The best dad in the world': Clint Eastwood's kids remember the man behind the Hollywood legend in personal tributes",
@@ -132,15 +132,19 @@
       "Product Review",
       "Trending",
       "US"
-    ]
+    ],
+    "entityField": "actor",
+    "compareLeftTitle": "Best Moments & Iconic Highlights",
+    "compareRightTitle": "Tougher Chapters & Criticism",
+    "verdictLabel": "Legacy & Cultural Verdict"
   },
   {
     "slug": "elon-musk-spacex-nvidia-deal-2026-12-29",
     "title": "Elon Musk Spacex Nvidia Deal — Deep-Dive Review, Pros, Cons & Verdict",
     "subtitle": "Honest breakdown of why Elon Musk Spacex Nvidia Deal is trending (200+ searches in US)—features, trade-offs, and buying advice.",
     "excerpt": "Everyone is searching Elon Musk Spacex Nvidia Deal today. Read our structured deep dive with specs checklist, rating breakdown, pros, cons, and final verdict.",
-    "category": "product",
-    "isProduct": true,
+    "category": "business",
+    "isProduct": false,
     "author": "UtilityHub Editorial Desk",
     "publishedAt": "December 29, 2026",
     "readMinutes": 5,
@@ -267,7 +271,11 @@
       "Product Review",
       "Trending",
       "US"
-    ]
+    ],
+    "entityField": "business",
+    "compareLeftTitle": "Breakthrough Wins & Strategy",
+    "compareRightTitle": "Setbacks & Criticism",
+    "verdictLabel": "Business Impact & Outlook"
   },
   {
     "slug": "tata-safari-ev-2026-12-29",

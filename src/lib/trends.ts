@@ -1,4 +1,9 @@
-import type { BlogCategory, TrendItem, TrendNewsItem } from "@/lib/blogTypes";
+import type {
+  BlogCategory,
+  EntityField,
+  TrendItem,
+  TrendNewsItem,
+} from "@/lib/blogTypes";
 
 export function slugifyTopic(input: string): string {
   return (
@@ -31,17 +36,38 @@ function getTag(xml: string, tag: string): string {
   return m ? decodeEntities(m[1]) : "";
 }
 
-const PRODUCT_KEYWORDS = [
+const STRONG_PRODUCT_KEYWORDS = [
   "iphone", "samsung", "galaxy", "pixel", "oneplus", "xiaomi", "macbook",
-  "ipad", "airpods", "watch", "laptop", "notebook", "desktop", "nvidia",
-  "rtx", "amd", "ryzen", "intel", "gpu", "processor", "camera", "sony",
-  "canon", "nikon", "dji", "drone", "headphone", "earbud", "speaker", "tv",
-  "oled", "monitor", "console", "ps5", "playstation", "xbox", "switch",
-  "nintendo", "steam deck", "tesla", "suv", "ev ", "car ", "bike", "phone",
-  "smartphone", "tablet", "router", "keyboard", "mouse", "review", "launch",
-  "release", "price", "specs", "unboxing", "software", "chatgpt", "gemini",
-  "claude", "app ", "model", "update", "series", "pro", "ultra", "max",
-  "shoes", "sneaker", "nike", "adidas", "perfume", "blender", "vacuum",
+  "ipad", "airpods", "smartwatch", "laptop", "desktop", "nvidia", "rtx",
+  "amd", "ryzen", "intel", "gpu", "camera", "sony", "canon", "nikon", "dji",
+  "drone", "headphone", "headphones", "earbud", "earbuds", "speaker", "oled",
+  "monitor", "ps5", "playstation", "xbox", "nintendo switch", "steam deck",
+  "smartphone", "tablet", "router", "keyboard", "sneaker", "tata safari",
+  "ev ", "suv", "electric car", "model y", "model 3", "cybertruck",
+];
+
+const POLITICS_KEYWORDS = [
+  "president", "prime minister", "senator", "congress", "parliament",
+  "election", "vote", "minister", "governor", "mayor", "white house",
+  "trump", "biden", "modi", "macron", "starmer", "policy", "bill", "treaty",
+  "government", "tariff", "sanction", "diplomat", "political", "campaign",
+];
+
+const BUSINESS_KEYWORDS = [
+  "ceo", "founder", "billionaire", "acquisition", "merger", "ipo", "startup",
+  "valuation", "revenue", "earnings", "deal", "elon musk", "spacex",
+  "bezos", "zuckerberg", "jensen huang", "tim cook", "satya nadella",
+];
+
+const MUSIC_KEYWORDS = [
+  "singer", "musician", "album", "song", "concert", "tour", "band", "rapper",
+  "grammy", "billboard", "spotify", "music", "composer", "guitarist",
+];
+
+const ACTOR_KEYWORDS = [
+  "actor", "actress", "movie", "film", "director", "hollywood", "oscar",
+  "box office", "trailer", "netflix", "disney", "cinema", "cast", "celebrity",
+  "legend", "star", "series", "season", "episode",
 ];
 
 const TECH_KEYWORDS = [
@@ -99,37 +125,60 @@ function hasWord(text: string, kw: string): boolean {
   return new RegExp(`\\b${escaped}\\b`, "i").test(text);
 }
 
+export function detectFieldProfile(text: string): {
+  category: BlogCategory;
+  entityField: EntityField;
+  isProduct: boolean;
+} {
+  // Check field-specific person & event categories cleanly using word boundaries
+  if (POLITICS_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "politics", entityField: "politician", isProduct: false };
+  }
+  if (SPORTS_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "sports", entityField: "athlete", isProduct: false };
+  }
+  if (MUSIC_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "entertainment", entityField: "musician", isProduct: false };
+  }
+  if (ACTOR_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "entertainment", entityField: "actor", isProduct: false };
+  }
+  if (BUSINESS_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "business", entityField: "business", isProduct: false };
+  }
+  if (STRONG_PRODUCT_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "product", entityField: "product", isProduct: true };
+  }
+  if (TECH_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "tech", entityField: "tech", isProduct: false };
+  }
+  if (TRAVEL_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "travel", entityField: "travel", isProduct: false };
+  }
+  if (FINANCE_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "finance", entityField: "finance", isProduct: false };
+  }
+  if (KNOWLEDGE_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "knowledge", entityField: "knowledge", isProduct: false };
+  }
+  if (COUNTRY_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "country", entityField: "country", isProduct: false };
+  }
+  if (LIFESTYLE_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "lifestyle", entityField: "lifestyle", isProduct: false };
+  }
+  if (ENTERTAINMENT_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "entertainment", entityField: "actor", isProduct: false };
+  }
+  return { category: "news", entityField: "news", isProduct: false };
+}
+
 export function classifyTopic(text: string): {
   category: BlogCategory;
   isProduct: boolean;
 } {
-  if (SPORTS_KEYWORDS.some((kw) => hasWord(text, kw))) {
-    return { category: "sports", isProduct: false };
-  }
-  const isProduct = PRODUCT_KEYWORDS.some((kw) => hasWord(text, kw));
-  if (isProduct) return { category: "product", isProduct: true };
-  if (TECH_KEYWORDS.some((kw) => hasWord(text, kw))) {
-    return { category: "tech", isProduct: false };
-  }
-  if (TRAVEL_KEYWORDS.some((kw) => hasWord(text, kw))) {
-    return { category: "travel", isProduct: false };
-  }
-  if (FINANCE_KEYWORDS.some((kw) => hasWord(text, kw))) {
-    return { category: "finance", isProduct: false };
-  }
-  if (KNOWLEDGE_KEYWORDS.some((kw) => hasWord(text, kw))) {
-    return { category: "knowledge", isProduct: false };
-  }
-  if (COUNTRY_KEYWORDS.some((kw) => hasWord(text, kw))) {
-    return { category: "country", isProduct: false };
-  }
-  if (LIFESTYLE_KEYWORDS.some((kw) => hasWord(text, kw))) {
-    return { category: "lifestyle", isProduct: false };
-  }
-  if (ENTERTAINMENT_KEYWORDS.some((kw) => hasWord(text, kw))) {
-    return { category: "entertainment", isProduct: false };
-  }
-  return { category: "news", isProduct: false };
+  const { category, isProduct } = detectFieldProfile(text);
+  return { category, isProduct };
 }
 
 export function parseTrendsRss(xml: string, geo: string): TrendItem[] {
@@ -156,8 +205,9 @@ export function parseTrendsRss(xml: string, geo: string): TrendItem[] {
       }))
       .filter((n) => n.title && n.url);
 
-    const combinedText = `${title} ${news.map((n) => n.title).join(" ")}`;
-    const { category, isProduct } = classifyTopic(combinedText);
+    // Classify strictly from trend title + primary headline so unrelated secondary links never hijack the category
+    const primaryText = `${title} ${news[0]?.title ?? ""}`;
+    const { category, isProduct } = classifyTopic(primaryText);
 
     items.push({
       slug: slugifyTopic(title),
