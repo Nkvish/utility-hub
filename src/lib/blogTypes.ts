@@ -54,6 +54,110 @@ export interface BlogFaq {
   answer: string;
 }
 
+export interface BlogHighlight {
+  rank?: number;
+  title: string;
+  detail: string;
+  badge?: string;
+}
+
+export interface BlogVoice {
+  role: string; // e.g., "Critics", "Longtime Fans", "Industry Analysts", "Travelers"
+  take: string;
+}
+
+export interface GenreEditorialLabels {
+  left: string;
+  right: string;
+  verdict: string;
+  highlights: string;
+  voices: string;
+  buyTitle?: string;
+  skipTitle?: string;
+}
+
+export const GENRE_EDITORIAL_LABELS: Record<BlogCategory, GenreEditorialLabels> = {
+  product: {
+    left: "Pros (What We Like)",
+    right: "Cons (Trade-Offs)",
+    verdict: "Final Buying Verdict",
+    highlights: "Key Features & Alternatives Ranked",
+    voices: "What Buyers & Reviewers Are Saying",
+    buyTitle: "Who Should Buy It",
+    skipTitle: "Who Can Skip It",
+  },
+  tech: {
+    left: "What Excites Experts",
+    right: "Concerns & Risks",
+    verdict: "Big-Picture Tech Takeaway",
+    highlights: "Key Highlights & Milestones",
+    voices: "What Developers & Analysts Are Saying",
+  },
+  entertainment: {
+    left: "Best Moments & Iconic Highlights",
+    right: "Tougher Chapters & Criticism",
+    verdict: "Legacy & Cultural Verdict",
+    highlights: "Best Works, Movies & Standout Moments (Ranked)",
+    voices: "What Fans & Critics Are Saying",
+  },
+  sports: {
+    left: "Game-Changing Highlights",
+    right: "Mistakes & Weak Spots",
+    verdict: "Post-Match Takeaway",
+    highlights: "Standout Performers & Key Turning Points",
+    voices: "What Fans & Analysts Are Saying",
+  },
+  travel: {
+    left: "What Travelers Love",
+    right: "Heads-Up & Downsides",
+    verdict: "Should You Go?",
+    highlights: "Top Must-See Spots (Ranked)",
+    voices: "What Travelers & Locals Say",
+  },
+  country: {
+    left: "Standout Strengths",
+    right: "Real Challenges",
+    verdict: "Big-Picture Outlook",
+    highlights: "Must-Know Highlights & Regions",
+    voices: "What Residents & Experts Say",
+  },
+  finance: {
+    left: "Potential Upsides",
+    right: "Risks to Watch",
+    verdict: "Balanced Money Takeaway",
+    highlights: "Key Drivers & Options Ranked",
+    voices: "What Analysts & Investors Are Saying",
+  },
+  knowledge: {
+    left: "Confirmed Facts & Insights",
+    right: "Common Myths & Open Questions",
+    verdict: "What to Remember",
+    highlights: "Core Concepts Broken Down",
+    voices: "What Researchers & Educators Say",
+  },
+  lifestyle: {
+    left: "What Actually Works",
+    right: "Common Pitfalls",
+    verdict: "Everyday Takeaway",
+    highlights: "Best Habits & Upgrades Ranked",
+    voices: "What People Are Finding",
+  },
+  news: {
+    left: "Confirmed Facts & Key Points",
+    right: "Open Questions & Caveats",
+    verdict: "Bottom Line",
+    highlights: "Story Breakdown at a Glance",
+    voices: "What People & Experts Are Saying",
+  },
+  guide: {
+    left: "Why It Works Well",
+    right: "Limitations to Keep in Mind",
+    verdict: "Final Takeaway",
+    highlights: "Top Picks & Steps Ranked",
+    voices: "Community Feedback",
+  },
+};
+
 export interface BlogPost {
   slug: string;
   title: string;
@@ -69,8 +173,15 @@ export interface BlogPost {
   picture?: string;
   pictureSource?: string;
   sourceType: "evergreen" | "rss-live" | "rss-ai" | "custom";
-  overallScore?: number; // 1 - 10 for product reviews
+  overallScore?: number; // 1 - 10 for product/rated reviews
   verdictTag?: string;
+  verdictLabel?: string;
+  compareLeftTitle?: string;
+  compareRightTitle?: string;
+  highlightsTitle?: string;
+  highlights?: BlogHighlight[];
+  voicesTitle?: string;
+  voices?: BlogVoice[];
   keyTakeaways: string[];
   specs?: BlogSpecRow[];
   ratings?: BlogRating[];

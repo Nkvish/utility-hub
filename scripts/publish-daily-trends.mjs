@@ -239,11 +239,63 @@ function buildPost(trend) {
     };
   }
 
+  const genreMeta = {
+    entertainment: {
+      left: "Best Moments & Iconic Highlights",
+      right: "Tougher Chapters & Criticism",
+      verdict: "Legacy & Cultural Verdict",
+      voices: "What Fans & Critics Are Saying",
+    },
+    sports: {
+      left: "Game-Changing Highlights",
+      right: "Mistakes & Weak Spots",
+      verdict: "Post-Match Takeaway",
+      voices: "What Fans & Analysts Are Saying",
+    },
+    travel: {
+      left: "What Travelers Love",
+      right: "Heads-Up & Downsides",
+      verdict: "Should You Go?",
+      voices: "What Travelers & Locals Say",
+    },
+    country: {
+      left: "Standout Strengths",
+      right: "Real Challenges",
+      verdict: "Big-Picture Outlook",
+      voices: "What Residents & Analysts Say",
+    },
+    finance: {
+      left: "Potential Upsides",
+      right: "Risks to Watch",
+      verdict: "Balanced Money Takeaway",
+      voices: "What Analysts & Investors Say",
+    },
+    knowledge: {
+      left: "Confirmed Facts & Insights",
+      right: "Common Myths & Open Questions",
+      verdict: "What to Remember",
+      voices: "What Researchers Say",
+    },
+    tech: {
+      left: "What Excites Experts",
+      right: "Concerns & Risks",
+      verdict: "Big-Picture Tech Takeaway",
+      voices: "What Experts & Users Say",
+    },
+    news: {
+      left: "Confirmed Facts & Key Points",
+      right: "Open Questions & Caveats",
+      verdict: "Bottom Line",
+      voices: "What People & Experts Are Saying",
+    },
+  };
+  const gm = genreMeta[trend.category] || genreMeta.news;
+
   return {
     slug: trend.slug,
     title: `${cleanTitle}: What Happened, Why It's Trending & Key Takeaways`,
     subtitle: `Clear daily briefing on today's ${trend.traffic} Google Trends surge around ${cleanTitle} (${trend.geo}).`,
-    excerpt: `Seeing "${cleanTitle}" trending everywhere? Here's the human summary, major headlines, balanced upsides vs caveats, and source links.`,
+    excerpt: `Seeing "${cleanTitle}" trending everywhere? Here's the human summary, major headlines, key reactions, and source links.`,
     category: trend.category,
     isProduct: false,
     author: "UtilityHub Editorial Desk",
@@ -254,6 +306,20 @@ function buildPost(trend) {
     picture: trend.picture,
     pictureSource: trend.pictureSource,
     sourceType: "rss-live",
+    compareLeftTitle: gm.left,
+    compareRightTitle: gm.right,
+    verdictLabel: gm.verdict,
+    voicesTitle: gm.voices,
+    voices: [
+      {
+        role: trend.category === "entertainment" ? "Fans & Critics" : trend.category === "sports" ? "Fans & Analysts" : "General Readers",
+        take: `Tracking how ${cleanTitle} connects to the bigger story across ${sourceNames.slice(0, 3).join(", ") || "major outlets"}.`,
+      },
+      {
+        role: "Source Coverage",
+        take: primaryLead,
+      },
+    ],
     keyTakeaways: [
       `${cleanTitle} surged to ${trend.traffic} searches in ${trend.geo}.`,
       primaryLead,
@@ -281,12 +347,12 @@ function buildPost(trend) {
       },
     ],
     pros: [
-      `Multiple outlets covering the story make cross-checking facts easy.`,
-      `Compact summary keeps you informed without doomscrolling.`,
+      `Strong multi-source coverage makes confirmed facts easy to cross-check.`,
+      `Compact summary keeps you caught up on the biggest talking points fast.`,
     ],
     cons: [
-      `Developing stories often shift as official statements arrive.`,
-      `Viral snippets frequently miss important context.`,
+      `Developing stories often shift as new statements or updates arrive.`,
+      `Viral snippets frequently leave out helpful background context.`,
     ],
     conclusion: `That wraps up today's takeaway on ${cleanTitle} (${trend.traffic} searches in ${trend.geo}). Read the original publisher reports linked below for verified live updates.`,
     faqs: [
@@ -300,19 +366,38 @@ function buildPost(trend) {
   };
 }
 
+function genreGuidance(category) {
+  if (category === "entertainment") {
+    return `ENTERTAINMENT/ACTOR/MOVIE topic: DO NOT use generic pros/cons! Set compareLeftTitle="Best Moments & Iconic Highlights", compareRightTitle="Tougher Chapters & Criticism", highlightsTitle="Best Movies & Iconic Moments (Ranked)" with 5 ranked entries in "highlights", voicesTitle="What Fans & Critics Are Saying" with distinct Fan/Critic quotes in "voices", verdictLabel="Legacy & Cultural Verdict".`;
+  }
+  if (category === "sports") {
+    return `SPORTS topic: DO NOT use generic pros/cons! Set compareLeftTitle="Game-Changing Highlights", compareRightTitle="Mistakes & Weak Spots", highlightsTitle="Standout Performers & Key Turning Points", voicesTitle="What Fans & Analysts Are Saying", verdictLabel="Post-Match Takeaway".`;
+  }
+  if (category === "product") {
+    return `PRODUCT REVIEW topic: Write a deep-dive buyer review with honest Pros, Cons, key specs/alternatives in "highlights", Buyer vs Reviewer takes in "voices", and verdictLabel="Final Buying Verdict".`;
+  }
+  if (category === "travel") {
+    return `TRAVEL topic: Use compareLeftTitle="What Travelers Love", compareRightTitle="Heads-Up & Downsides", highlightsTitle="Top Must-See Spots (Ranked)", voicesTitle="What Travelers & Locals Say", verdictLabel="Should You Go?".`;
+  }
+  if (category === "country") {
+    return `COUNTRY INSIGHT topic: Use compareLeftTitle="Standout Strengths", compareRightTitle="Real Challenges", highlightsTitle="Key Highlights & Regions", voicesTitle="What Residents & Analysts Say", verdictLabel="Big-Picture Outlook".`;
+  }
+  if (category === "finance") {
+    return `FINANCE topic: Use compareLeftTitle="Potential Upsides", compareRightTitle="Risks to Watch", highlightsTitle="Key Factors Ranked", voicesTitle="What Analysts & Investors Say", verdictLabel="Balanced Money Takeaway".`;
+  }
+  return `NEWS/HOT TOPIC: DO NOT use generic pros/cons! Use compareLeftTitle="Confirmed Facts & Key Points", compareRightTitle="Open Questions & Caveats", highlightsTitle="Story Breakdown at a Glance", voicesTitle="What People & Experts Are Saying", verdictLabel="Bottom Line".`;
+}
+
 async function maybePolishWithGemini(trend, fallback) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return fallback;
   try {
-    const prompt = `Write an engaging, natural, human-sounding blog article JSON about "${trend.title}" (${
-      fallback.isProduct
-        ? "product deep-dive review with honest pros, cons, ratings, and buying verdict"
-        : "clear explainer covering what happened, why it matters, pros/cons, and conclusion"
-    }).
+    const prompt = `Write an engaging, deeply informed, human-sounding blog article JSON about "${trend.title}".
+${genreGuidance(trend.category)}
 Headlines: ${trend.news.map((n) => `${n.source}: ${n.title}`).join(" | ") || "none"}
 Traffic: ${trend.traffic} (${trend.geo}).
 Return ONLY valid JSON:
-{"title":string,"subtitle":string,"excerpt":string,"keyTakeaways":string[],"sections":[{"heading":string,"paragraphs":string[],"bullets"?:string[]}],"pros":string[],"cons":string[],"conclusion":string,"faqs":[{"question":string,"answer":string}]}`;
+{"title":string,"subtitle":string,"excerpt":string,"compareLeftTitle":string,"compareRightTitle":string,"highlightsTitle":string,"highlights":[{"rank":number,"title":string,"detail":string,"badge":string}],"voicesTitle":string,"voices":[{"role":string,"take":string}],"verdictLabel":string,"keyTakeaways":string[],"sections":[{"heading":string,"paragraphs":string[],"bullets"?:string[]}],"pros":string[],"cons":string[],"conclusion":string,"faqs":[{"question":string,"answer":string}]}`;
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
       {
@@ -335,6 +420,13 @@ Return ONLY valid JSON:
       title: parsed.title,
       subtitle: parsed.subtitle || fallback.subtitle,
       excerpt: parsed.excerpt || fallback.excerpt,
+      compareLeftTitle: parsed.compareLeftTitle || fallback.compareLeftTitle,
+      compareRightTitle: parsed.compareRightTitle || fallback.compareRightTitle,
+      highlightsTitle: parsed.highlightsTitle || fallback.highlightsTitle,
+      highlights: parsed.highlights?.length ? parsed.highlights : fallback.highlights,
+      voicesTitle: parsed.voicesTitle || fallback.voicesTitle,
+      voices: parsed.voices?.length ? parsed.voices : fallback.voices,
+      verdictLabel: parsed.verdictLabel || fallback.verdictLabel,
       keyTakeaways: parsed.keyTakeaways?.length ? parsed.keyTakeaways : fallback.keyTakeaways,
       sections: parsed.sections,
       pros: parsed.pros?.length ? parsed.pros : fallback.pros,

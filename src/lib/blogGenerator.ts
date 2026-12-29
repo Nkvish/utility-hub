@@ -1,4 +1,4 @@
-import type { BlogPost, TrendItem } from "@/lib/blogTypes";
+import { GENRE_EDITORIAL_LABELS, type BlogPost, type TrendItem } from "@/lib/blogTypes";
 import { classifyTopic, slugifyTopic } from "@/lib/trends";
 
 function toTitleCase(str: string): string {
@@ -215,13 +215,84 @@ export function buildBlogPostFromTrend(
     },
   ];
 
+  const labels = GENRE_EDITORIAL_LABELS[trend.category] ?? GENRE_EDITORIAL_LABELS.news;
+
+  const fallbackCompare = (() => {
+    if (trend.category === "entertainment") {
+      return {
+        pros: [
+          `Major fan and cultural momentum (${trend.traffic} searches) putting the spotlight on iconic work and legacy.`,
+          `Strong multi-outlet coverage highlighting memorable performances, moments, and career milestones.`,
+          `Sparks lively debates and ranking lists among longtime fans and new audiences alike.`,
+        ],
+        cons: [
+          `Public buzz around celebrities/releases often mixes nostalgic praise with polarizing opinions.`,
+          `Rapid viral clips can oversimplify nuanced career highs, lows, or artistic context.`,
+          `Early reaction threads rarely age as thoughtfully as long-form retrospective reviews.`,
+        ],
+        voices: [
+          {
+            role: "Longtime Fans",
+            take: `Celebrating signature moments and debating which standout works deserve the #1 spot right now.`,
+          },
+          {
+            role: "Critics & Observers",
+            take: `Weighing lasting cultural impact alongside how this latest headline fits the broader legacy.`,
+          },
+        ],
+      };
+    }
+    if (trend.category === "sports") {
+      return {
+        pros: [
+          `High-stakes spotlight (${trend.traffic} searches) with standout moments fans are replaying across feeds.`,
+          `Key stats and tactical shifts give clear talking points for post-match analysis.`,
+        ],
+        cons: [
+          `Late-game swings and hot takes often overshadow full-season consistency.`,
+          `Injuries, scheduling, or officiating calls can skew the instant box-score narrative.`,
+        ],
+        voices: [
+          {
+            role: "Supporters",
+            take: `Reacting passionately to clutch plays, momentum swings, and what the result means next.`,
+          },
+          {
+            role: "Sports Analysts",
+            take: `Focusing on form trends, efficiency numbers, and matchups ahead rather than one noisy clip.`,
+          },
+        ],
+      };
+    }
+    return {
+      pros: [
+        `Broad multi-source coverage makes confirmed facts easier to cross-check.`,
+        `Brings timely public awareness to a story people are actively researching.`,
+      ],
+      cons: [
+        `Breaking trends often carry early speculation or incomplete details.`,
+        `Social feeds tend to amplify extreme takes over calm, verified reporting.`,
+      ],
+      voices: [
+        {
+          role: "General Readers",
+          take: `Searching for a clear, hype-free summary of what happened and whether it affects daily life.`,
+        },
+        {
+          role: "Reporting Outlets",
+          take: `Following verified updates across ${sourceNames.slice(0, 3).join(", ") || "major newsrooms"}.`,
+        },
+      ],
+    };
+  })();
+
   return {
     slug: trend.slug || slugifyTopic(trend.title),
     title: articleTitle,
     subtitle:
       subtitleByCat[trend.category] ||
       `A clear, easy-to-read breakdown of today's ${trend.traffic}-search surge around ${cleanTitle}.`,
-    excerpt: `Seeing "${cleanTitle}" everywhere? Here's the straightforward explainer covering the headlines, why people care, pros/cons of the hype, and what to watch next.`,
+    excerpt: `Seeing "${cleanTitle}" everywhere? Here's the straightforward explainer covering the headlines, why people care, key reactions, and what to watch next.`,
     category: trend.category,
     isProduct: false,
     author: "UtilityHub Editorial Desk",
@@ -236,22 +307,19 @@ export function buildBlogPostFromTrend(
     picture: trend.picture,
     pictureSource: trend.pictureSource,
     sourceType,
+    compareLeftTitle: labels.left,
+    compareRightTitle: labels.right,
+    verdictLabel: labels.verdict,
+    voicesTitle: labels.voices,
+    voices: fallbackCompare.voices,
     keyTakeaways: [
       `${cleanTitle} surged to ${trend.traffic} searches in ${trend.geo}.`,
       primaryLead,
       `Verify fast-moving updates through the linked original news sources below.`,
     ],
     sections,
-    pros: [
-      `Broad multi-source coverage makes facts easy to cross-check.`,
-      `Brings useful public awareness and discussion to a fast-moving topic.`,
-      `Easy to catch up in under 4 minutes without doomscrolling feeds.`,
-    ],
-    cons: [
-      `Breaking trends often carry early speculation or incomplete details.`,
-      `Social algorithms amplify extreme takes over calm, factual updates.`,
-      `Details can shift quickly as follow-up statements arrive.`,
-    ],
+    pros: fallbackCompare.pros,
+    cons: fallbackCompare.cons,
     conclusion: `That's the clear takeaway on ${cleanTitle}: major interest (${trend.traffic} searches in ${trend.geo}) driven by fast-developing news covered across ${
       sourceNames.slice(0, 3).join(", ") || "major outlets"
     }. Bookmark the source links below for live updates, and take viral screenshots with a grain of salt until verified reporting confirms the full picture.`,
@@ -295,6 +363,41 @@ export function buildCustomTopicTrend(topic: string, geo = "US"): TrendItem {
  * Optional Gemini enhancement when GEMINI_API_KEY is configured in server env.
  * Falls back silently to the built-in structured editorial synthesizer if unavailable.
  */
+function buildGenrePromptInstructions(trend: TrendItem): string {
+  switch (trend.category) {
+    case "entertainment":
+      return `This is an ENTERTAINMENT / CELEBRITY / ACTOR / MOVIE topic. Write like a passionate, knowledgeable film & pop-culture journalist — DO NOT write generic "pros and cons"!
+Include:
+- Best/most iconic career moments & highlights in "pros" (label "compareLeftTitle": "Best Moments & Iconic Highlights")
+- Tougher chapters, controversies, or weaker works in "cons" (label "compareRightTitle": "Tougher Chapters & Criticism")
+- Ranked list of their TOP 5 BEST MOVIES / SONGS / MOMENTS in "highlights" with {rank, title, detail, badge} (label "highlightsTitle": "Top Ranked Movies / Iconic Moments")
+- Real-feeling distinct viewpoints in "voices" (e.g., Critics, Longtime Fans, Modern Audiences)
+- "verdictLabel": "Legacy & Cultural Verdict"`;
+    case "sports":
+      return `This is a SPORTS topic. Write like a sharp sports columnist — NOT generic pros/cons.
+Include:
+- "compareLeftTitle": "Game-Changing Highlights" ("pros")
+- "compareRightTitle": "Mistakes & Weak Spots" ("cons")
+- Ranked list of standout performers / key turning points in "highlights"
+- Fan vs Analyst viewpoints in "voices"
+- "verdictLabel": "Post-Match Takeaway"`;
+    case "product":
+      return `This is a PRODUCT / TECH REVIEW topic. Write a deep-dive buyer's guide with honest Specs, Ratings (1-10), Pros & Cons, Alternatives, Who Should Buy/Skip, Expert vs Buyer voices, and clear Verdict.`;
+    case "travel":
+      return `This is a TRAVEL topic. Write like an experienced traveler: include "What Travelers Love" ("pros"), "Heads-Up & Downsides" ("cons"), Top 5 Ranked Must-See Spots ("highlights"), Traveler vs Local tips ("voices"), and "Should You Go?" verdict.`;
+    case "country":
+      return `This is a COUNTRY INSIGHT topic. Cover culture, economy, cost of living, safety, innovation, "Standout Strengths" ("pros"), "Real Challenges" ("cons"), Top Regions/Facts ("highlights"), Resident vs Analyst voices ("voices"), and "Big-Picture Outlook".`;
+    case "finance":
+      return `This is a FINANCE topic. Write calmly and objectively with "Potential Upsides" ("pros"), "Risks to Watch" ("cons"), Key Factors Ranked ("highlights"), Analyst vs Retail Investor voices ("voices"), and a balanced takeaway.`;
+    case "knowledge":
+      return `This is a KNOWLEDGE / SCIENCE explainer. Write clearly in plain English with "Confirmed Facts & Insights" ("pros"), "Common Myths & Open Questions" ("cons"), Core Concepts Ranked ("highlights"), Researcher vs Educator voices ("voices").`;
+    case "tech":
+      return `This is a TECH / AI topic. Cover real-world impact with "What Excites Experts" ("pros"), "Concerns & Risks" ("cons"), Key Milestones/Takeaways ("highlights"), Developer vs Industry Analyst voices ("voices").`;
+    default:
+      return `This is a NEWS / HOT TOPIC article. DO NOT use "Pros & Cons" labels! Use "Confirmed Facts & Key Points" ("compareLeftTitle") and "Open Questions & Caveats" ("compareRightTitle"), a ranked Story Breakdown ("highlights"), "What People & Experts Are Saying" ("voices"), and "Bottom Line" ("verdictLabel").`;
+  }
+}
+
 export async function maybePolishWithGemini(
   trend: TrendItem,
   fallback: BlogPost
@@ -303,15 +406,13 @@ export async function maybePolishWithGemini(
   if (!apiKey) return fallback;
 
   try {
-    const prompt = `Write a warm, engaging, human-sounding blog post JSON about "${trend.title}" (${
-      fallback.isProduct
-        ? "treat it as a deep-dive product review with realistic pros, cons, ratings 1-10, specs, who should buy/skip, and verdict"
-        : "treat it as a clear trending explainer with balanced takeaways, pros/cons of the trend, and conclusion"
-    }).
+    const genreInstructions = buildGenrePromptInstructions(trend);
+    const prompt = `Write an engaging, deeply informed, human-sounding blog post JSON about "${trend.title}".
+${genreInstructions}
 Context headlines: ${trend.news.map((n) => `${n.source}: ${n.title}`).join(" | ") || "none"}
 Search volume: ${trend.traffic} (${trend.geo}).
 Return ONLY valid JSON matching:
-{"title":string,"subtitle":string,"excerpt":string,"keyTakeaways":string[],"sections":[{"heading":string,"paragraphs":string[],"bullets"?:string[]}],"pros":string[],"cons":string[],"conclusion":string,"faqs":[{"question":string,"answer":string}]}`;
+{"title":string,"subtitle":string,"excerpt":string,"compareLeftTitle":string,"compareRightTitle":string,"highlightsTitle":string,"highlights":[{"rank":number,"title":string,"detail":string,"badge":string}],"voicesTitle":string,"voices":[{"role":string,"take":string}],"verdictLabel":string,"keyTakeaways":string[],"sections":[{"heading":string,"paragraphs":string[],"bullets"?:string[]}],"pros":string[],"cons":string[],"conclusion":string,"faqs":[{"question":string,"answer":string}]}`;
 
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
@@ -338,6 +439,13 @@ Return ONLY valid JSON matching:
       title: parsed.title,
       subtitle: parsed.subtitle || fallback.subtitle,
       excerpt: parsed.excerpt || fallback.excerpt,
+      compareLeftTitle: parsed.compareLeftTitle || fallback.compareLeftTitle,
+      compareRightTitle: parsed.compareRightTitle || fallback.compareRightTitle,
+      highlightsTitle: parsed.highlightsTitle || fallback.highlightsTitle,
+      highlights: parsed.highlights?.length ? parsed.highlights : fallback.highlights,
+      voicesTitle: parsed.voicesTitle || fallback.voicesTitle,
+      voices: parsed.voices?.length ? parsed.voices : fallback.voices,
+      verdictLabel: parsed.verdictLabel || fallback.verdictLabel,
       keyTakeaways: parsed.keyTakeaways?.length ? parsed.keyTakeaways : fallback.keyTakeaways,
       sections: parsed.sections,
       pros: parsed.pros?.length ? parsed.pros : fallback.pros,

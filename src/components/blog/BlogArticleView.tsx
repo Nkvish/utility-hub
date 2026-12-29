@@ -19,8 +19,10 @@ import {
   ThumbsDown,
   Gamepad2,
   Wrench,
+  MessageSquareQuote,
+  ListOrdered,
 } from "lucide-react";
-import type { BlogPost } from "@/lib/blogTypes";
+import { GENRE_EDITORIAL_LABELS, type BlogPost } from "@/lib/blogTypes";
 import { BlogVisual } from "@/components/blog/BlogVisual";
 import { AdSlot } from "@/components/tools/games/shared";
 
@@ -34,6 +36,7 @@ export function BlogArticleView({
   const [progress, setProgress] = useState(0);
   const [copied, setCopied] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const genreLabels = GENRE_EDITORIAL_LABELS[post.category] ?? GENRE_EDITORIAL_LABELS.news;
 
   useEffect(() => {
     const onScroll = () => {
@@ -282,12 +285,52 @@ export function BlogArticleView({
           ))}
         </div>
 
-        {/* Pros & Cons Side-by-Side */}
+        {/* Ranked Highlights / Best Movies / Standout Moments / Key Picks */}
+        {post.highlights && post.highlights.length > 0 && (
+          <section className="animate-blog-fade-up bento-card space-y-4 p-5 sm:p-6">
+            <div className="flex items-center gap-2">
+              <ListOrdered className="h-5 w-5 text-brand-600 dark:text-cyan-400" />
+              <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+                {post.highlightsTitle || genreLabels.highlights}
+              </h2>
+            </div>
+            <div className="space-y-3">
+              {post.highlights.map((h, i) => (
+                <div
+                  key={`${h.title}-${i}`}
+                  className="flex items-start gap-3.5 rounded-2xl border border-black/[0.05] bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60"
+                >
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-cyan-500 text-xs font-extrabold text-white shadow-sm">
+                    #{h.rank ?? i + 1}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">
+                        {h.title}
+                      </h3>
+                      {h.badge && (
+                        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                          {h.badge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                      {h.detail}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Genre-Native Comparison Block (e.g., Pros/Cons for products, Best/Worst Moments for actors, Facts/Open Questions for news) */}
         {(post.pros.length > 0 || post.cons.length > 0) && (
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 dark:border-emerald-500/30 dark:bg-emerald-950/25">
               <h2 className="mb-3 inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                <ThumbsUp className="h-4 w-4" /> Pros (What We Like)
+                <ThumbsUp className="h-4 w-4" />{" "}
+                {post.compareLeftTitle || genreLabels.left}
               </h2>
               <ul className="space-y-2.5 text-sm text-slate-800 dark:text-emerald-100">
                 {post.pros.map((pro, i) => (
@@ -301,7 +344,8 @@ export function BlogArticleView({
 
             <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-5 dark:border-rose-500/30 dark:bg-rose-950/25">
               <h2 className="mb-3 inline-flex items-center gap-2 text-sm font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300">
-                <ThumbsDown className="h-4 w-4" /> Cons (Trade-Offs)
+                <ThumbsDown className="h-4 w-4" />{" "}
+                {post.compareRightTitle || genreLabels.right}
               </h2>
               <ul className="space-y-2.5 text-sm text-slate-800 dark:text-rose-100">
                 {post.cons.map((con, i) => (
@@ -315,13 +359,37 @@ export function BlogArticleView({
           </section>
         )}
 
+        {/* What People & Experts Are Saying */}
+        {post.voices && post.voices.length > 0 && (
+          <section className="space-y-3">
+            <div className="flex items-center gap-2">
+              <MessageSquareQuote className="h-5 w-5 text-violet-500 dark:text-cyan-400" />
+              <h2 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+                {post.voicesTitle || genreLabels.voices}
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {post.voices.map((v, i) => (
+                <div key={`${v.role}-${i}`} className="bento-card p-4">
+                  <span className="inline-block rounded-full bg-violet-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-violet-700 dark:bg-cyan-500/15 dark:text-cyan-300">
+                    {v.role}
+                  </span>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                    &ldquo;{v.take}&rdquo;
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Who Should Buy / Skip */}
         {(post.whoShouldBuy?.length || post.whoShouldSkip?.length) && (
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {post.whoShouldBuy && post.whoShouldBuy.length > 0 && (
               <div className="bento-card p-5">
                 <h3 className="mb-2 text-sm font-extrabold text-slate-900 dark:text-white">
-                  ✅ Who Should Buy It
+                  ✅ {genreLabels.buyTitle || "Who It Fits Best"}
                 </h3>
                 <ul className="space-y-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                   {post.whoShouldBuy.map((item, i) => (
@@ -333,7 +401,7 @@ export function BlogArticleView({
             {post.whoShouldSkip && post.whoShouldSkip.length > 0 && (
               <div className="bento-card p-5">
                 <h3 className="mb-2 text-sm font-extrabold text-slate-900 dark:text-white">
-                  ⏭️ Who Can Skip It
+                  ⏭️ {genreLabels.skipTitle || "Who Can Skip It"}
                 </h3>
                 <ul className="space-y-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                   {post.whoShouldSkip.map((item, i) => (
@@ -349,7 +417,7 @@ export function BlogArticleView({
         <section className="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 text-white shadow-xl sm:p-8">
           <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
             <Award className="h-3.5 w-3.5" />
-            <span>Final Verdict &amp; Conclusion</span>
+            <span>{post.verdictLabel || genreLabels.verdict}</span>
             {post.overallScore ? `· ${post.overallScore.toFixed(1)}/10` : ""}
           </div>
           <p className="mt-2 text-[15px] leading-relaxed text-slate-100">
