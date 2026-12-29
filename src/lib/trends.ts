@@ -62,6 +62,38 @@ const ENTERTAINMENT_KEYWORDS = [
   "oscar", "grammy", "celebrity", "star", "dies", "band", "tour",
 ];
 
+const TRAVEL_KEYWORDS = [
+  "travel", "flight", "airline", "visa", "hotel", "resort", "tourism", "tourist",
+  "destination", "vacation", "trip", "beach", "island", "airport", "cruise",
+  "backpacking", "passport", "itinerary", "bali", "dubai", "tokyo", "paris",
+  "maldives", "thailand", "switzerland", "europe",
+];
+
+const COUNTRY_KEYWORDS = [
+  "country", "economy", "gdp", "culture", "capital", "population", "singapore",
+  "japan", "india", "germany", "canada", "australia", "brazil", "mexico",
+  "norway", "sweden", "saudi", "qatar", "uae", "korea", "vietnam", "portugal",
+  "spain", "italy", "france", "uk ", "britain", "cost of living",
+];
+
+const KNOWLEDGE_KEYWORDS = [
+  "explained", "how to", "why does", "what is", "science", "physics", "history",
+  "biology", "psychology", "astronomy", "universe", "quantum", "research",
+  "study", "brain", "sleep", "memory", "learning", "education", "space", "nasa",
+];
+
+const FINANCE_KEYWORDS = [
+  "stock", "market", "inflation", "interest rate", "crypto", "bitcoin", "gold",
+  "silver", "tax", "budget", "salary", "invest", "sip", "mutual fund", "bank",
+  "fed ", "rbi ", "recession", "dollar", "euro", "yen", "rupee", "mortgage",
+];
+
+const LIFESTYLE_KEYWORDS = [
+  "health", "fitness", "diet", "workout", "yoga", "mental health", "skincare",
+  "minimalist", "desk setup", "coffee", "recipe", "cooking", "fashion", "sleep",
+  "wellness", "habit", "productivity", "home decor",
+];
+
 export function classifyTopic(text: string): {
   category: BlogCategory;
   isProduct: boolean;
@@ -71,6 +103,21 @@ export function classifyTopic(text: string): {
   if (isProduct) return { category: "product", isProduct: true };
   if (TECH_KEYWORDS.some((kw) => lower.includes(kw))) {
     return { category: "tech", isProduct: false };
+  }
+  if (TRAVEL_KEYWORDS.some((kw) => lower.includes(kw))) {
+    return { category: "travel", isProduct: false };
+  }
+  if (FINANCE_KEYWORDS.some((kw) => lower.includes(kw))) {
+    return { category: "finance", isProduct: false };
+  }
+  if (KNOWLEDGE_KEYWORDS.some((kw) => lower.includes(kw))) {
+    return { category: "knowledge", isProduct: false };
+  }
+  if (COUNTRY_KEYWORDS.some((kw) => lower.includes(kw))) {
+    return { category: "country", isProduct: false };
+  }
+  if (LIFESTYLE_KEYWORDS.some((kw) => lower.includes(kw))) {
+    return { category: "lifestyle", isProduct: false };
   }
   if (SPORTS_KEYWORDS.some((kw) => lower.includes(kw))) {
     return { category: "sports", isProduct: false };

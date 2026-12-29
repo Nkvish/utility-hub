@@ -160,7 +160,27 @@ export function buildBlogPostFromTrend(
     };
   }
 
-  // Human-style Trending News / Sports / Entertainment / Explainer post
+  // Category-aware editorial titles for non-product trends & explainers
+  const headingByCat: Record<string, string> = {
+    travel: `${cleanTitle} Travel Breakdown: What Travelers Need to Know Right Now`,
+    country: `${cleanTitle} Country Insight: Why It's Trending & Big-Picture View`,
+    knowledge: `${cleanTitle} Explained Simply: Key Facts & Why It Matters`,
+    finance: `${cleanTitle}: Market Impact, Takeaways & Smart Money Perspective`,
+    lifestyle: `${cleanTitle}: Practical Breakdown, Pros, Cons & Everyday Tips`,
+  };
+  const articleTitle =
+    headingByCat[trend.category] ||
+    `${cleanTitle}: What Happened, Why It's Trending & Key Takeaways`;
+
+  const subtitleByCat: Record<string, string> = {
+    travel: `Destination buzz, traveler realities, pros & cons, and smart planning tips around ${cleanTitle}.`,
+    country: `A concise human snapshot covering culture, economy, momentum, and real-world outlook for ${cleanTitle}.`,
+    knowledge: `Clear, jargon-free explanation of ${cleanTitle}—separating real facts from viral myths.`,
+    finance: `Plain-English look at what ${cleanTitle} means for budgets, markets, and everyday decisions.`,
+    lifestyle: `Real-world look at why ${cleanTitle} is catching on—what works, what doesn't, and simple takeaways.`,
+  };
+
+  // Human-style Trending News / Travel / Country / Knowledge / Finance / Sports / Entertainment post
   const sections = [
     {
       heading: `Why "${cleanTitle}" Is Trending Right Now`,
@@ -197,8 +217,10 @@ export function buildBlogPostFromTrend(
 
   return {
     slug: trend.slug || slugifyTopic(trend.title),
-    title: `${cleanTitle}: What Happened, Why It's Trending & Key Takeaways`,
-    subtitle: `A clear, easy-to-read breakdown of today's ${trend.traffic}-search surge around ${cleanTitle}.`,
+    title: articleTitle,
+    subtitle:
+      subtitleByCat[trend.category] ||
+      `A clear, easy-to-read breakdown of today's ${trend.traffic}-search surge around ${cleanTitle}.`,
     excerpt: `Seeing "${cleanTitle}" everywhere? Here's the straightforward explainer covering the headlines, why people care, pros/cons of the hype, and what to watch next.`,
     category: trend.category,
     isProduct: false,

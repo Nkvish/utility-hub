@@ -8,7 +8,7 @@ export const revalidate = 1800;
 export const metadata: Metadata = {
   title: "Blog & Google Trends Deep-Dives — UtilityHub",
   description:
-    "Live Google Trends RSS blog with human-style product deep-dives, animated visuals, honest pros and cons, ratings, FAQs, and editorial guides.",
+    "Live Google Trends RSS blog covering hot topics, technology & product reviews, travel guides, country insights, science & knowledge, personal finance, and lifestyle.",
 };
 
 export default async function BlogPage() {

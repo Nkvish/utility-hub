@@ -38,7 +38,7 @@ export function BlogHubClient({
   const [trends, setTrends] = useState<TrendItem[]>(initialTrends);
   const [source, setSource] = useState<"live" | "fallback">(initialSource);
   const [loadingTrends, setLoadingTrends] = useState(false);
-  const [tab, setTab] = useState<"all" | "trends" | "product" | "guide">("all");
+  const [tab, setTab] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [customTopic, setCustomTopic] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -96,7 +96,15 @@ export function BlogHubClient({
     const q = query.trim().toLowerCase();
     return trends.filter((t) => {
       if (tab === "guide") return false;
-      if (tab === "product" && !t.isProduct) return false;
+      if (tab === "product" && !t.isProduct && t.category !== "tech") return false;
+      if (
+        tab !== "all" &&
+        tab !== "trends" &&
+        tab !== "product" &&
+        t.category !== tab
+      ) {
+        return false;
+      }
       if (!q) return true;
       return (
         t.title.toLowerCase().includes(q) ||
@@ -109,8 +117,8 @@ export function BlogHubClient({
     const q = query.trim().toLowerCase();
     return evergreenPosts.filter((p) => {
       if (tab === "trends") return false;
-      if (tab === "product" && !p.isProduct) return false;
-      if (tab === "guide" && p.category !== "guide") return false;
+      if (tab === "product" && !p.isProduct && p.category !== "tech") return false;
+      if (tab !== "all" && tab !== "product" && p.category !== tab) return false;
       if (!q) return true;
       return (
         p.title.toLowerCase().includes(q) ||
@@ -205,21 +213,28 @@ export function BlogHubClient({
       </section>
 
       {/* Filters + Region Selector */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
-              ["all", "All Stories"],
-              ["trends", "Google Trends RSS"],
-              ["product", "Product Deep-Dives"],
-              ["guide", "Guides"],
+              ["all", "All"],
+              ["trends", "🔥 Hot Trends"],
+              ["product", "📦 Tech & Products"],
+              ["travel", "✈️ Travel"],
+              ["country", "🌍 Country Insights"],
+              ["knowledge", "🧠 Knowledge"],
+              ["finance", "💰 Finance"],
+              ["lifestyle", "🌿 Lifestyle"],
+              ["sports", "🏆 Sports"],
+              ["entertainment", "🎬 Entertainment"],
+              ["guide", "✨ Guides"],
             ] as const
           ).map(([id, label]) => (
             <button
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                 tab === id
                   ? "bg-slate-900 text-white dark:bg-cyan-500/25 dark:text-cyan-200 dark:ring-1 dark:ring-cyan-400/40"
                   : "bento-card text-slate-600 hover:bg-white dark:text-slate-300"
@@ -341,7 +356,7 @@ export function BlogHubClient({
         <section className="space-y-3 pt-2">
           <h2 className="inline-flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
             <Star className="h-4 w-4 text-amber-500" />
-            Featured Product Deep-Dives &amp; Guides
+            Featured Articles, Deep-Dives &amp; Guides ({filteredEvergreen.length})
           </h2>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

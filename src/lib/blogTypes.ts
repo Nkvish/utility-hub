@@ -1,6 +1,11 @@
 export type BlogCategory =
   | "product"
   | "tech"
+  | "travel"
+  | "country"
+  | "knowledge"
+  | "finance"
+  | "lifestyle"
   | "news"
   | "sports"
   | "entertainment"
