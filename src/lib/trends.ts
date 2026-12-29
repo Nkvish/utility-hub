@@ -94,35 +94,39 @@ const LIFESTYLE_KEYWORDS = [
   "wellness", "habit", "productivity", "home decor",
 ];
 
+function hasWord(text: string, kw: string): boolean {
+  const escaped = kw.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`\\b${escaped}\\b`, "i").test(text);
+}
+
 export function classifyTopic(text: string): {
   category: BlogCategory;
   isProduct: boolean;
 } {
-  const lower = ` ${text.toLowerCase()} `;
-  const isProduct = PRODUCT_KEYWORDS.some((kw) => lower.includes(kw));
-  if (isProduct) return { category: "product", isProduct: true };
-  if (TECH_KEYWORDS.some((kw) => lower.includes(kw))) {
-    return { category: "tech", isProduct: false };
-  }
-  if (TRAVEL_KEYWORDS.some((kw) => lower.includes(kw))) {
-    return { category: "travel", isProduct: false };
-  }
-  if (FINANCE_KEYWORDS.some((kw) => lower.includes(kw))) {
-    return { category: "finance", isProduct: false };
-  }
-  if (KNOWLEDGE_KEYWORDS.some((kw) => lower.includes(kw))) {
-    return { category: "knowledge", isProduct: false };
-  }
-  if (COUNTRY_KEYWORDS.some((kw) => lower.includes(kw))) {
-    return { category: "country", isProduct: false };
-  }
-  if (LIFESTYLE_KEYWORDS.some((kw) => lower.includes(kw))) {
-    return { category: "lifestyle", isProduct: false };
-  }
-  if (SPORTS_KEYWORDS.some((kw) => lower.includes(kw))) {
+  if (SPORTS_KEYWORDS.some((kw) => hasWord(text, kw))) {
     return { category: "sports", isProduct: false };
   }
-  if (ENTERTAINMENT_KEYWORDS.some((kw) => lower.includes(kw))) {
+  const isProduct = PRODUCT_KEYWORDS.some((kw) => hasWord(text, kw));
+  if (isProduct) return { category: "product", isProduct: true };
+  if (TECH_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "tech", isProduct: false };
+  }
+  if (TRAVEL_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "travel", isProduct: false };
+  }
+  if (FINANCE_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "finance", isProduct: false };
+  }
+  if (KNOWLEDGE_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "knowledge", isProduct: false };
+  }
+  if (COUNTRY_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "country", isProduct: false };
+  }
+  if (LIFESTYLE_KEYWORDS.some((kw) => hasWord(text, kw))) {
+    return { category: "lifestyle", isProduct: false };
+  }
+  if (ENTERTAINMENT_KEYWORDS.some((kw) => hasWord(text, kw))) {
     return { category: "entertainment", isProduct: false };
   }
   return { category: "news", isProduct: false };

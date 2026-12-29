@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EVERGREEN_POSTS } from "@/lib/evergreenPosts";
+import { getAllBlogPosts } from "@/lib/allBlogPosts";
 import { fetchGoogleTrends } from "@/lib/trends";
 import { BlogHubClient } from "@/components/blog/BlogHubClient";
 
@@ -15,7 +15,7 @@ export default async function BlogPage() {
   const { items, source } = await fetchGoogleTrends("US");
   return (
     <BlogHubClient
-      evergreenPosts={EVERGREEN_POSTS}
+      evergreenPosts={getAllBlogPosts()}
       initialTrends={items}
       initialSource={source}
     />

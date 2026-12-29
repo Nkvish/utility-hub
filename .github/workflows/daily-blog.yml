@@ -1,0 +1,47 @@
+name: Daily Google Trends Blog Publisher
+
+on:
+  schedule:
+    # Runs automatically every day at 06:00 UTC
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+    inputs:
+      max_posts:
+        description: "Number of new trend posts to publish"
+        required: false
+        default: "3"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generate daily blog posts from Google Trends RSS
+        env:
+          MAX_POSTS_PER_RUN: ${{ github.event.inputs.max_posts || '3' }}
+          TREND_REGIONS: "US,IN,GB"
+          # Optional: add GEMINI_API_KEY in GitHub Repo Secrets for AI-rewritten prose
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/publish-daily-trends.mjs
+
+      - name: Commit and push new posts if changed
+        run: |
+          if git diff --quiet src/content/auto-posts/posts.json; then
+            echo "No new posts to commit."
+            exit 0
+          fi
+          git config user.name "UtilityHub Auto-Publisher"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add src/content/auto-posts/posts.json
+          git commit -m "chore(blog): auto-publish daily Google Trends posts ($(date -u +%Y-%m-%d))"
+          git push

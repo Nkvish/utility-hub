@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { EVERGREEN_POSTS, getEvergreenPost } from "@/lib/evergreenPosts";
+import { getAllBlogPosts, getBlogPostBySlug } from "@/lib/allBlogPosts";
 import { BlogArticleView } from "@/components/blog/BlogArticleView";
 
 interface BlogSlugPageProps {
@@ -8,14 +8,14 @@ interface BlogSlugPageProps {
 }
 
 export async function generateStaticParams() {
-  return EVERGREEN_POSTS.map((p) => ({ slug: p.slug }));
+  return getAllBlogPosts().map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: BlogSlugPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getEvergreenPost(slug);
+  const post = getBlogPostBySlug(slug);
   if (!post) return { title: "Article Not Found — UtilityHub Blog" };
   return {
     title: `${post.title} — UtilityHub Blog`,
@@ -25,7 +25,7 @@ export async function generateMetadata({
 
 export default async function BlogArticlePage({ params }: BlogSlugPageProps) {
   const { slug } = await params;
-  const post = getEvergreenPost(slug);
+  const post = getBlogPostBySlug(slug);
   if (!post) notFound();
 
   const siteUrl =
@@ -44,7 +44,9 @@ export default async function BlogArticlePage({ params }: BlogSlugPageProps) {
     url: `${siteUrl}/blog/${post.slug}`,
   };
 
-  const related = EVERGREEN_POSTS.filter((p) => p.slug !== post.slug).slice(0, 2);
+  const related = getAllBlogPosts()
+    .filter((p) => p.slug !== post.slug)
+    .slice(0, 2);
 
   return (
     <>

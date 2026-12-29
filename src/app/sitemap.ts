@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { TOOLS_REGISTRY } from "@/config/toolsRegistry";
-import { EVERGREEN_POSTS } from "@/lib/evergreenPosts";
+import { getAllBlogPosts } from "@/lib/allBlogPosts";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    "https://utilityhub.vercel.app";
+    "https://utility-hub-orpin.vercel.app";
 
   const now = new Date();
 
@@ -35,7 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 0.9,
     },
-    ...EVERGREEN_POSTS.map((post) => ({
+    ...getAllBlogPosts().map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,
       lastModified: now,
       changeFrequency: "weekly" as const,
