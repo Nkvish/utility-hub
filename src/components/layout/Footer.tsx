@@ -24,6 +24,12 @@ export function Footer() {
             Games
           </Link>
           <Link
+            href="/blog"
+            className="hover:text-slate-900 dark:hover:text-cyan-300"
+          >
+            Blog
+          </Link>
+          <Link
             href="/about"
             className="hover:text-slate-900 dark:hover:text-cyan-300"
           >

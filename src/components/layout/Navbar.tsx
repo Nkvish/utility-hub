@@ -12,6 +12,7 @@ import {
   Menu,
   Sparkles,
   Gamepad2,
+  Newspaper,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/components/layout/ThemeProvider";
@@ -55,6 +56,14 @@ export function Navbar({ onOpenSidebar }: { onOpenSidebar?: () => void }) {
             <span className="hidden rounded-full bg-white/25 px-1.5 py-0.2 text-[10px] sm:inline">
               {GAMES_LIST.length}
             </span>
+          </Link>
+
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:opacity-90"
+          >
+            <Newspaper className="h-3.5 w-3.5" />
+            <span>Blog</span>
           </Link>
         </div>
 

@@ -13,6 +13,7 @@ import {
   LogOut,
   User as UserIcon,
   X,
+  Newspaper,
 } from "lucide-react";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { TOOL_CATEGORIES, TOOLS_REGISTRY } from "@/config/toolsRegistry";
@@ -106,6 +107,28 @@ export function AppSidebar({
             </span>
             <span className="rounded-full bg-black/10 px-2 py-0.5 text-[10px] dark:bg-white/10">
               {favorites.length}
+            </span>
+          </Link>
+
+          <Link
+            href="/blog"
+            onClick={onCloseMobile}
+            className={`flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition ${
+              pathname.startsWith("/blog")
+                ? "bg-orange-500 text-white shadow-sm dark:bg-orange-500/20 dark:text-orange-300 dark:ring-1 dark:ring-orange-400/40"
+                : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70"
+            }`}
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <Newspaper
+                className={`h-4 w-4 ${
+                  pathname.startsWith("/blog") ? "" : "text-orange-500"
+                }`}
+              />
+              <span>Blog &amp; Trends</span>
+            </span>
+            <span className="rounded-full bg-orange-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-orange-600 dark:text-orange-300">
+              RSS
             </span>
           </Link>
 

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { TOOLS_REGISTRY } from "@/config/toolsRegistry";
+import { EVERGREEN_POSTS } from "@/lib/evergreenPosts";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl =
@@ -28,6 +29,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    {
+      url: `${baseUrl}/blog`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.9,
+    },
+    ...EVERGREEN_POSTS.map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    })),
     {
       url: `${baseUrl}/about`,
       lastModified: now,
