@@ -26,6 +26,23 @@ import { GENRE_EDITORIAL_LABELS, type BlogPost } from "@/lib/blogTypes";
 import { BlogVisual } from "@/components/blog/BlogVisual";
 import { AdSlot } from "@/components/tools/games/shared";
 
+function asText(v: unknown): string {
+  if (typeof v === "string") return v;
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    if (o.label && o.value) return `${String(o.label)}: ${String(o.value)}`;
+    if (o.title && o.detail) return `${String(o.title)}: ${String(o.detail)}`;
+    if (o.text) return String(o.text);
+    return Object.values(o).map(String).join(" — ");
+  }
+  return v == null ? "" : String(v);
+}
+
+function normScore(n: number): number {
+  const scaled = n > 10 ? n / 10 : n;
+  return Math.min(10, Math.max(0, Number(scaled.toFixed(1))));
+}
+
 export function BlogArticleView({
   post,
   relatedPosts = [],
@@ -162,7 +179,7 @@ export function BlogArticleView({
             {post.keyTakeaways.map((kt, i) => (
               <li key={i} className="flex items-start gap-2">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                <span>{kt}</span>
+                <span>{asText(kt)}</span>
               </li>
             ))}
           </ul>
@@ -185,7 +202,7 @@ export function BlogArticleView({
                   {post.overallScore && (
                     <div className="flex h-14 w-14 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-cyan-500 text-white shadow-md">
                       <span className="text-lg font-extrabold leading-none">
-                        {post.overallScore.toFixed(1)}
+                        {normScore(post.overallScore).toFixed(1)}
                       </span>
                       <span className="text-[9px] font-semibold opacity-85">
                         / 10
@@ -195,27 +212,30 @@ export function BlogArticleView({
                 </div>
 
                 <div className="space-y-3">
-                  {post.ratings.map((r, idx) => (
+                  {post.ratings.map((r, idx) => {
+                    const sc = normScore(r.score);
+                    return (
                     <div key={r.label} className="space-y-1">
                       <div className="flex justify-between text-xs font-semibold">
                         <span className="text-slate-700 dark:text-slate-300">
                           {r.label}
                         </span>
                         <span className="tabular-nums text-brand-600 dark:text-cyan-300">
-                          {r.score.toFixed(1)}/10
+                          {sc.toFixed(1)}/10
                         </span>
                       </div>
                       <div className="h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                         <div
                           className="animate-blog-bar h-full rounded-full bg-gradient-to-r from-brand-600 to-cyan-400"
                           style={{
-                            width: `${Math.min(100, r.score * 10)}%`,
+                            width: `${Math.min(100, sc * 10)}%`,
                             animationDelay: `${idx * 120}ms`,
                           }}
                         />
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -341,7 +361,7 @@ export function BlogArticleView({
                 {post.pros.map((pro, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                    <span>{pro}</span>
+                    <span>{asText(pro)}</span>
                   </li>
                 ))}
               </ul>
@@ -356,7 +376,7 @@ export function BlogArticleView({
                 {post.cons.map((con, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
-                    <span>{con}</span>
+                    <span>{asText(con)}</span>
                   </li>
                 ))}
               </ul>
@@ -423,7 +443,7 @@ export function BlogArticleView({
           <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
             <Award className="h-3.5 w-3.5" />
             <span>{post.verdictLabel || genreLabels.verdict}</span>
-            {post.overallScore ? `· ${post.overallScore.toFixed(1)}/10` : ""}
+            {post.overallScore ? `· ${normScore(post.overallScore).toFixed(1)}/10` : ""}
           </div>
           <p className="mt-2 text-[15px] leading-relaxed text-slate-100">
             {post.conclusion}

@@ -19,6 +19,30 @@ const REGIONS = (process.env.TREND_REGIONS || "US,IN,GB")
   .map((r) => r.trim().toUpperCase())
   .filter((r) => /^[A-Z]{2}$/.test(r));
 
+function toText(v) {
+  if (typeof v === "string") return v.trim();
+  if (v && typeof v === "object") {
+    if (v.label && v.value) return `${String(v.label).trim()}: ${String(v.value).trim()}`;
+    if (v.title && v.detail) return `${String(v.title).trim()}: ${String(v.detail).trim()}`;
+    if (v.text) return String(v.text).trim();
+    if (v.name && v.description) return `${String(v.name).trim()}: ${String(v.description).trim()}`;
+    return Object.values(v).map((x) => String(x)).join(" — ").trim();
+  }
+  return v == null ? "" : String(v).trim();
+}
+
+function toTextList(arr) {
+  if (!Array.isArray(arr)) return [];
+  return arr.map(toText).filter(Boolean);
+}
+
+function normScore(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num) || num <= 0) return undefined;
+  const scaled = num > 10 ? num / 10 : num;
+  return Math.min(10, Math.max(1, Number(scaled.toFixed(1))));
+}
+
 function slugify(input) {
   return (
     String(input || "")
@@ -518,11 +542,12 @@ ${trend.news.map((n) => `- ${n.source}: ${n.title}`).join("\n") || "None"}
 Search traffic: ${trend.traffic} (${trend.geo}).
 
 Editorial quality bar (STRICT):
-1. Write 600–950 words of natural, engaging prose across 3–4 substantive sections (no filler like "Today's Google Trends spike puts...").
-2. Include 5 specific, accurate, ranked items in "highlights" (e.g., if actor/director → 5 real best movies with year & why they matter; if athlete → 5 real career stats/titles/clutch moments; if politician → 5 real major policies/milestones; if musician → 5 real songs/albums; if product → real specs/alternatives; if travel → 5 real spots).
-3. Put REAL domain-specific highs & lows in "pros" / "cons" (3–4 specific bullets each — NEVER generic meta lines like "High search momentum" or "Multi-source coverage").
-4. Include 3–4 distinct perspectives in "voices" (e.g., Critics, Longtime Fans, Analysts, Buyers, Locals).
-5. Include 2–3 sharp FAQs with real factual answers.
+1. Write the ENTIRE article in natural, fluent ENGLISH (even if the search keyword is regional).
+2. Write 600–950 words of engaging prose across 3–4 substantive sections (no filler like "Today's Google Trends spike puts...").
+3. Include 5 specific, accurate, ranked items in "highlights" (e.g., if actor/director → 5 real best movies with year & why they matter; if athlete → 5 real career stats/titles/clutch moments; if politician → 5 real major policies/milestones; if musician → 5 real songs/albums; if product → real specs/alternatives; if travel → 5 real spots).
+4. "pros", "cons", "keyTakeaways", "paragraphs", and "bullets" MUST be arrays of PLAIN STRINGS — NEVER objects like {"label","value"}. Put 3–4 specific bullets each in "pros"/"cons".
+5. ALL scores ("overallScore" and every "ratings[].score") MUST be numbers on a 1.0–10.0 scale (e.g. 8.7, NOT 87).
+6. Include 3–4 distinct perspectives in "voices" and 2–3 sharp FAQs with real factual answers.
 
 Return ONLY valid JSON:
 {"title":string,"subtitle":string,"excerpt":string,"category":"product"|"tech"|"travel"|"country"|"knowledge"|"finance"|"politics"|"business"|"lifestyle"|"news"|"sports"|"entertainment","entityField":"actor"|"musician"|"athlete"|"politician"|"business"|"product"|"travel"|"country"|"finance"|"knowledge"|"tech"|"lifestyle"|"news","compareLeftTitle":string,"compareRightTitle":string,"highlightsTitle":string,"highlights":[{"rank":number,"title":string,"detail":string,"badge":string}],"voicesTitle":string,"voices":[{"role":string,"take":string}],"verdictLabel":string,"overallScore":number,"verdictTag":string,"specs":[{"label":string,"value":string}],"ratings":[{"label":string,"score":number}],"keyTakeaways":string[],"sections":[{"heading":string,"paragraphs":string[],"bullets"?:string[],"callout"?:string}],"pros":string[],"cons":string[],"conclusion":string,"faqs":[{"question":string,"answer":string}]}`;
@@ -549,32 +574,73 @@ Return ONLY valid JSON:
     return null;
   }
 
+  const cleanSections = parsed.sections
+    .map((s) => ({
+      heading: toText(s?.heading) || "Key Details",
+      paragraphs: toTextList(s?.paragraphs),
+      ...(Array.isArray(s?.bullets) ? { bullets: toTextList(s.bullets) } : {}),
+      ...(s?.callout ? { callout: toText(s.callout) } : {}),
+    }))
+    .filter((s) => s.paragraphs.length > 0 || (s.bullets && s.bullets.length > 0));
+
+  const cleanHighlights = (Array.isArray(parsed.highlights) ? parsed.highlights : [])
+    .map((h, i) => ({
+      rank: Number.isFinite(Number(h?.rank)) ? Number(h.rank) : i + 1,
+      title: toText(h?.title),
+      detail: toText(h?.detail),
+      ...(h?.badge ? { badge: toText(h.badge) } : {}),
+    }))
+    .filter((h) => h.title && h.detail);
+
+  const cleanVoices = (Array.isArray(parsed.voices) ? parsed.voices : [])
+    .map((v) => ({
+      role: toText(v?.role) || "Observer",
+      take: toText(v?.take),
+    }))
+    .filter((v) => v.take);
+
+  const cleanRatings = Array.isArray(parsed.ratings)
+    ? parsed.ratings
+        .map((r) => ({ label: toText(r?.label), score: normScore(r?.score) ?? 8 }))
+        .filter((r) => r.label)
+    : fallback.ratings;
+
+  const cleanSpecs = Array.isArray(parsed.specs)
+    ? parsed.specs
+        .map((s) => ({ label: toText(s?.label), value: toText(s?.value) }))
+        .filter((s) => s.label && s.value)
+    : fallback.specs;
+
+  const cleanFaqs = (Array.isArray(parsed.faqs) ? parsed.faqs : [])
+    .map((f) => ({ question: toText(f?.question), answer: toText(f?.answer) }))
+    .filter((f) => f.question && f.answer);
+
   const candidate = {
     ...fallback,
-    title: parsed.title,
-    subtitle: parsed.subtitle || fallback.subtitle,
-    excerpt: parsed.excerpt || fallback.excerpt,
+    title: toText(parsed.title),
+    subtitle: toText(parsed.subtitle) || fallback.subtitle,
+    excerpt: toText(parsed.excerpt) || fallback.excerpt,
     category: parsed.category || fallback.category,
     entityField: parsed.entityField || fallback.entityField,
     isProduct: (parsed.category || fallback.category) === "product",
-    compareLeftTitle: parsed.compareLeftTitle || fallback.compareLeftTitle,
-    compareRightTitle: parsed.compareRightTitle || fallback.compareRightTitle,
-    highlightsTitle: parsed.highlightsTitle || fallback.highlightsTitle,
-    highlights: Array.isArray(parsed.highlights) ? parsed.highlights : [],
-    voicesTitle: parsed.voicesTitle || fallback.voicesTitle,
-    voices: Array.isArray(parsed.voices) ? parsed.voices : [],
-    verdictLabel: parsed.verdictLabel || fallback.verdictLabel,
-    overallScore: typeof parsed.overallScore === "number" ? parsed.overallScore : fallback.overallScore,
-    verdictTag: parsed.verdictTag || fallback.verdictTag,
-    specs: Array.isArray(parsed.specs) && parsed.specs.length > 0 ? parsed.specs : fallback.specs,
-    ratings: Array.isArray(parsed.ratings) && parsed.ratings.length > 0 ? parsed.ratings : fallback.ratings,
-    keyTakeaways: Array.isArray(parsed.keyTakeaways) && parsed.keyTakeaways.length > 0 ? parsed.keyTakeaways : fallback.keyTakeaways,
-    sections: parsed.sections,
-    pros: Array.isArray(parsed.pros) ? parsed.pros : [],
-    cons: Array.isArray(parsed.cons) ? parsed.cons : [],
-    conclusion: parsed.conclusion,
-    faqs: Array.isArray(parsed.faqs) ? parsed.faqs : [],
-    readMinutes: Math.max(4, Math.ceil(countWords(parsed) / 200)),
+    compareLeftTitle: toText(parsed.compareLeftTitle) || fallback.compareLeftTitle,
+    compareRightTitle: toText(parsed.compareRightTitle) || fallback.compareRightTitle,
+    highlightsTitle: toText(parsed.highlightsTitle) || fallback.highlightsTitle,
+    highlights: cleanHighlights,
+    voicesTitle: toText(parsed.voicesTitle) || fallback.voicesTitle,
+    voices: cleanVoices,
+    verdictLabel: toText(parsed.verdictLabel) || fallback.verdictLabel,
+    overallScore: normScore(parsed.overallScore) ?? normScore(fallback.overallScore),
+    verdictTag: toText(parsed.verdictTag) || fallback.verdictTag,
+    specs: cleanSpecs && cleanSpecs.length > 0 ? cleanSpecs : fallback.specs,
+    ratings: cleanRatings && cleanRatings.length > 0 ? cleanRatings : fallback.ratings,
+    keyTakeaways: toTextList(parsed.keyTakeaways).length > 0 ? toTextList(parsed.keyTakeaways) : fallback.keyTakeaways,
+    sections: cleanSections,
+    pros: toTextList(parsed.pros),
+    cons: toTextList(parsed.cons),
+    conclusion: toText(parsed.conclusion),
+    faqs: cleanFaqs,
+    readMinutes: Math.max(4, Math.ceil(countWords({ ...parsed, sections: cleanSections, highlights: cleanHighlights, voices: cleanVoices }) / 200)),
     sourceType: "rss-ai",
   };
 
@@ -641,6 +707,8 @@ async function main() {
   const picked = [];
   for (const item of candidates) {
     if (picked.length >= MAX_POSTS_PER_RUN) break;
+    // Skip non-ASCII / fallback "trending-topic" slugs to prevent duplicates & broken URLs
+    if (!item.baseSlug || item.baseSlug === "trending-topic") continue;
     if (usedBaseSlugs.has(item.baseSlug)) continue;
     usedBaseSlugs.add(item.baseSlug);
     picked.push(item);
